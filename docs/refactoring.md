@@ -14,7 +14,7 @@ Version de référence : v1.0.0 (1e12c17)
 
 - Issue : #90
 - Branche : refactor/R1-simplifier-ajout
-- Pull Request : lien à compléter après publication.
+- Pull Request : [#96](https://github.com/inf1763-equipe-07/TaskFlow/pull/96)
 
 #### Avant
 
