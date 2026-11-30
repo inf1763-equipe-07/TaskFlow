@@ -878,7 +878,9 @@ Les décisions suivantes ont été retenues :
 
 Conformément à l'énoncé, un filet de sécurité devra être établi avant d'entreprendre les refactorings.
 
-Il est proposé qu'Ahmed prépare l'étiquette `v1.0.0` correspondant à la version remise au mini-projet 1, les nouveaux documents `docs/refactoring.md` et `docs/build.md`, ainsi que la structure du dossier `verification/`.
+Émilien a créé l'étiquette `v1.0.0`, les six Issues de refactoring (#90 à #95) ainsi que les récits utilisateurs US-15 et US-16. Ce dernier devra être ajusté afin de concerner l'export Excel conformément à l'énoncé.
+
+Ahmed prendra en charge la préparation des nouveaux documents `docs/refactoring.md` et `docs/build.md`, ainsi que la structure du dossier `verification/`.
 
 Marc-Raphaël coordonnera la préparation des scénarios rejouables et des sorties de référence, avec la participation de chaque membre pour les fonctionnalités de son domaine initial. Émilien prendra en charge la préparation du script `verification/rejouer.sh`.
 
@@ -893,16 +895,16 @@ La répartition suivante est proposée afin de couvrir l'ensemble des volets du 
 | Membre | Refactoring | Contribution technique individuelle | Responsabilités complémentaires |
 |---|---|---|---|
 | Sofiane | R1 | Migration Maven, configuration du `pom.xml` et Maven Wrapper. | Coordination, suivi des itérations et consolidation de `docs/build.md`. |
-| Ahmed | R2 et R6 | Génération du JAR exécutable et construction reproductible. | Préparation du dépôt, gestion des étiquettes Git et intégration des PR. |
+| Ahmed | R2 et R6 | Génération du JAR exécutable et construction reproductible. | Préparation du dépôt et intégration des PR. |
 | Marc-Raphaël | R3 | Journalisation SLF4J et Logback, résolution du problème Log4j. | Coordination du filet de sécurité et suivi des vérifications. |
 | Mathieu | R4 | Export Excel avec Apache POI et réalisation des US-15 et US-16. | Actualisation du README et préparation de la remise Moodle. |
-| Émilien | R5 | Compatibilité des données v1.0.0 et préparation technique de la livraison v1.1.0, avec une PR dédiée. | Script de vérification, publication de la Release GitHub, gestion du backlog et actualisation de `docs/organisation.md`. |
+| Émilien | R5 | Compatibilité des données v1.0.0 et préparation technique de la livraison v1.1.0, avec une PR dédiée. | Script de vérification, gestion des étiquettes Git, publication de la Release GitHub, gestion du backlog et actualisation de `docs/organisation.md`. |
 
 Les identifiants R1 à R6 seront associés aux refactorings retenus après le diagnostic collectif.
 
 Cette répartition privilégie l'autonomie de chaque membre en lui attribuant un périmètre technique distinct, afin de limiter les chevauchements et les contraintes de disponibilité.
 
-Chaque membre reste responsable de la création de ses Issues, de la réalisation de ses contributions, de leurs vérifications et de leur documentation.
+Chaque membre reste responsable du renseignement et du suivi de ses Issues, de la réalisation de ses contributions, de leurs vérifications et de leur documentation.
 
 ### 4. Ordre de réalisation proposé
 
