@@ -25,22 +25,11 @@ public class AjoutControleur {
             }
 
         // 2. Saisie et validation de la priorité (US-02)
-        String prioriteSaisie = vue.demanderPriorite();
+        String prioriteSaisie = demanderPrioriteValidee();
 
-        while (true) {
-            if ("0".equals(prioriteSaisie.trim())) {
-                return;
-            }
-
-            try {
-                service.interpreterPriorite(prioriteSaisie);
-                break;
-            } catch (SaisieInvalideException e) {
-                vue.afficherErreur(e.getMessage());
-                prioriteSaisie = vue.demanderPriorite();
-            }
+        if (prioriteSaisie == null) {
+            return;
         }
-
         // 3. Saisie et validation de l'échéance (US-03)
         String echeanceSaisie = vue.demanderEcheance();
         java.time.LocalDate echeance;
@@ -84,4 +73,21 @@ public class AjoutControleur {
             }
         }
     }
+    private String demanderPrioriteValidee() {
+    String prioriteSaisie = vue.demanderPriorite();
+
+    while (true) {
+        if ("0".equals(prioriteSaisie.trim())) {
+            return null;
+        }
+
+        try {
+            service.interpreterPriorite(prioriteSaisie);
+            return prioriteSaisie;
+        } catch (SaisieInvalideException e) {
+            vue.afficherErreur(e.getMessage());
+            prioriteSaisie = vue.demanderPriorite();
+        }
+    }
+}
 }
