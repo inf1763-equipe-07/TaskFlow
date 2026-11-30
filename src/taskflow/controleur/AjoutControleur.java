@@ -18,21 +18,11 @@ public class AjoutControleur {
     }
     public void ajouter() {
         // 1. Saisie et validation du titre
-        String titre = vue.demanderTitre();
+        String titre = demanderTitreValide();
 
-        while (true) {
-            if ("0".equals(titre.trim())) {
+             if (titre == null) {
                 return;
             }
-
-            try {
-                service.validerTitre(titre);
-                break;
-            } catch (SaisieInvalideException e) {
-                vue.afficherErreur(e.getMessage());
-                titre = vue.demanderTitre();
-            }
-        }
 
         // 2. Saisie et validation de la priorité (US-02)
         String prioriteSaisie = vue.demanderPriorite();
@@ -77,5 +67,21 @@ public class AjoutControleur {
             vue.afficherErreur(e.getMessage());
         }
     }
+    private String demanderTitreValide() {
+        String titre = vue.demanderTitre();
 
+        while (true) {
+            if ("0".equals(titre.trim())) {
+                return null;
+            }
+
+            try {
+                service.validerTitre(titre);
+                return titre;
+            } catch (SaisieInvalideException e) {
+                vue.afficherErreur(e.getMessage());
+                titre = vue.demanderTitre();
+            }
+        }
+    }
 }
