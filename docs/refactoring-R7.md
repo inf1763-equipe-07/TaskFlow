@@ -14,7 +14,7 @@
 
 - Issue : #97
 - Branche : refactor/R7-supprimer-duplication-affichage
-- Pull Request : lien à compléter.
+- Pull Request : [#98](https://github.com/inf1763-equipe-07/TaskFlow/pull/98).
 
 ## Avant
 
