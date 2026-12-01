@@ -39,14 +39,6 @@ public class FichierTacheRepository implements TacheRepository {
         }
     }
 
-    private static String serialiserTaches(List<Tache> taches) {
-        StringBuilder texte = new StringBuilder();
-        for (Tache tache : taches) {
-            texte.append(versLigne(tache)).append('\n');
-        }
-        return texte.toString();
-    }
-
     /** Transforme une tâche en une ligne id;priorite;echeance;statut;titre, comme dans le README. */
     private static String versLigne(Tache tache) {
         // Sans échéance, le champ reste vide : le chargement le lira comme « aucune échéance ».
@@ -70,4 +62,11 @@ public class FichierTacheRepository implements TacheRepository {
     // ---
     // --- Fin domaine Chargement ---
     
+    private static String serialiserTaches(List<Tache> taches) {
+        StringBuilder texte = new StringBuilder();
+        for (Tache tache : taches) {
+            texte.append(versLigne(tache)).append('\n');
+        }
+        return texte.toString();
+    }
 }
