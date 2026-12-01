@@ -67,6 +67,7 @@ private static String serialiserTaches(List<Tache> taches) {
 | Commit | Transformation | Vérification |
 |---|---|---|
 | e4ef4d4 | Extraction de la préparation du contenu dans serialiserTaches() | 11/11 identiques |
+| e0e458c | Déplacement de serialiserTaches() en fin de classe, pour éviter un conflit avec la PR #102 | 11/11 identiques |
 
 - Compilation avec Java 21 réussie.
 - Références produites avec la version de l'étiquette v1.0.0, compilée à partir de `git archive v1.0.0`, puis rejouées deux fois pour confirmer qu'elles sont stables.
