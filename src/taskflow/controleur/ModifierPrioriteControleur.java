@@ -9,7 +9,6 @@ import taskflow.modele.Tache;
 import taskflow.modele.TacheService;
 import taskflow.vue.ModifierPrioriteVue;
 
-/** Le contrôleur du domaine Consultation pour modifier la priorité d'une tâche existante. */
 public class ModifierPrioriteControleur {
 
     private final TacheService service;
