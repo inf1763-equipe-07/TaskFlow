@@ -70,6 +70,7 @@ public class Main {
                 service.newFichier(sauvegarde);
                 
             }else if(service.isCorrupt(sauvegarde)){
+              
                 System.err.println("Erreur: Le fichier de données est illisible. Démarrage interrompu");
                 System.exit(1);                                
 
