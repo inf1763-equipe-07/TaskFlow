@@ -2,29 +2,33 @@
 package taskflow.modele;
 
 import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.IOException;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.time.LocalDate;
-
-import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 /**
  * Garde la liste des tâches et applique les règles qui les concernent.
  */
 public class TacheService {
 
+    private static final Logger logger =
+            LoggerFactory.getLogger(TacheService.class);
+
     private final TacheRepository repository;
     private final List<Tache> taches = new ArrayList<>();
 
     // L'identifiant que recevra la prochaine tâche créée.
-    // Le domaine Ajout s'en sert ; remplacer() le recalcule (plus grand identifiant + 1).
+    // Le domaine Ajout s'en sert ; remplacer() le recalcule.
     private int prochainId = 1;
 
     public TacheService(TacheRepository repository) {
@@ -46,18 +50,13 @@ public class TacheService {
         return Optional.empty();
     }
 
-
-/**
- * Remplace toutes les tâches par la liste fournie, puis recalcule
- * l'identifiant de la prochaine tâche (le plus grand identifiant + 1).
- * La liste est validée avant de modifier les tâches existantes afin
- * de préserver leur contenu si la liste reçue est invalide.
- *
- * Cette méthode sert au chargement du fichier et au mode de démonstration.
- *
- * @param nouvelles liste des tâches qui remplacera la liste actuelle
- * @throws NullPointerException si la liste ou l'une de ses tâches est null
- */
+    /**
+     * Remplace toutes les tâches par la liste fournie, puis recalcule
+     * l'identifiant de la prochaine tâche (le plus grand identifiant + 1).
+     *
+     * @param nouvelles liste des tâches qui remplacera la liste actuelle
+     * @throws NullPointerException si la liste ou l'une de ses tâches est null
+     */
     public void remplacer(List<Tache> nouvelles) {
         List<Tache> copie = List.copyOf(nouvelles);
 
@@ -65,22 +64,23 @@ public class TacheService {
         taches.addAll(copie);
 
         prochainId = taches.stream()
-            .mapToInt(Tache::id)
-            .max()
-            .orElse(0) + 1;
+                .mapToInt(Tache::id)
+                .max()
+                .orElse(0) + 1;
     }
 
-
-    /** Donne l'identifiant à utiliser pour une nouvelle tâche, puis avance le compteur. */
+    /** Donne l'identifiant à utiliser pour une nouvelle tâche. */
     private int prendreProchainId() {
         return prochainId++;
     }
 
     // --- Début domaine Ajout ---
-    // ---
-    public void validerTitre(String titre) throws SaisieInvalideException {
+
+    public void validerTitre(String titre)
+            throws SaisieInvalideException {
         if (titre == null || titre.isBlank()) {
-            throw new SaisieInvalideException("Le titre est obligatoire.");
+            throw new SaisieInvalideException(
+                    "Le titre est obligatoire.");
         }
     }
 
@@ -112,7 +112,8 @@ public class TacheService {
         }
     }
 
-    public Tache ajouter(String titre) throws SaisieInvalideException {
+    public Tache ajouter(String titre)
+            throws SaisieInvalideException {
         return ajouter(titre, null, null);
     }
 
@@ -138,44 +139,52 @@ public class TacheService {
         taches.add(nouvelle);
         return nouvelle;
     }
-    // ---
+
     // --- Fin domaine Ajout ---
 
 
-
     // --- Début domaine Sauvegarde ---
-    // ---
-    /** Confie toutes les tâches au repository, qui les écrit. Lance une IOException si l'écriture échoue. */
-    public void sauvegarder() throws java.io.IOException {
+
+    /** Confie toutes les tâches au repository, qui les écrit. */
+    public void sauvegarder() throws IOException {
         repository.sauvegarder(lister());
     }
-    // ---
+
     // --- Fin domaine Sauvegarde ---
 
 
-
     // --- Début domaine Chargement ---
-    // ---
 
+    public static List<Tache> charger(Path sauvegarde)
+            throws IOException {
+        List<String> lignes = Files.readAllLines(
+                sauvegarde, StandardCharsets.UTF_8);
 
-    public static List<Tache> charger(Path sauvegarde) throws IOException {
-        List<String> lignes = Files.readAllLines(sauvegarde, StandardCharsets.UTF_8);
         List<Tache> resultat = new ArrayList<>();
 
         for (int i = 0; i < lignes.size(); i++) {
             String ligne = lignes.get(i).trim();
-            if (ligne.isEmpty()) continue;
+
+            if (ligne.isEmpty()) {
+                continue;
+            }
 
             String[] champs = ligne.split(";", 5);
+
             if (champs.length < 5) {
-                System.err.println("Ligne " + (i + 1) + " ignorée");
+                logger.warn(
+                        "Ligne {} ignorée : nombre de champs insuffisant",
+                        i + 1);
                 continue;
             }
 
             try {
                 resultat.add(parserLigne(champs));
             } catch (Exception e) {
-                System.err.println("Ligne " + (i + 1) + " ignorée (" + e.getMessage() + ")");
+                logger.warn(
+                        "Ligne {} ignorée : {}",
+                        i + 1,
+                        e.getMessage());
             }
         }
 
@@ -189,13 +198,17 @@ public class TacheService {
             throws SaisieInvalideException {
 
         int id = Integer.parseInt(champs[0].trim());
-        Priorite priorite = Priorite.valueOf(champs[1].trim().toUpperCase());
+
+        Priorite priorite = Priorite.valueOf(
+                champs[1].trim().toUpperCase());
 
         LocalDate echeance = champs[2].trim().isEmpty()
                 ? null
                 : LocalDate.parse(champs[2].trim());
 
-        Statut statut = Statut.valueOf(champs[3].trim().toUpperCase());
+        Statut statut = Statut.valueOf(
+                champs[3].trim().toUpperCase());
+
         String titre = champs[4].trim();
 
         return new Tache(id, titre, priorite, echeance, statut);
@@ -204,40 +217,46 @@ public class TacheService {
     public void chargement(Path sauvegarde) {
         try {
             remplacer(charger(sauvegarde));
+
         } catch (NoSuchFileException e) {
+            logger.warn(
+                    "Le fichier de sauvegarde n'existe pas : {}",
+                    sauvegarde);
             System.out.println("Le fichier n'existe pas");
+
         } catch (IOException e) {
+            logger.error(
+                    "Erreur lors de la lecture du fichier : {}",
+                    sauvegarde,
+                    e);
             System.out.println("Erreur de lecture : " + e.getMessage());
         }
     }
 
-
-    public static Path newDir(Path dossier) throws IOException{
+    public static Path newDir(Path dossier) throws IOException {
         return Files.createDirectories(dossier);
     }
 
-    public void newFichier(File sauvegarde){
-        try{
-
+    public void newFichier(File sauvegarde) {
+        try {
             sauvegarde.createNewFile();
 
-            System.out.println("Aucun fichier de sauvegarde trouve, un nouveau a ete cree");
+            System.out.println(
+                    "Aucun fichier de sauvegarde trouve, un nouveau a ete cree");
 
-        }catch(IOException IO){
+        } catch (IOException e) {
+            logger.error(
+                    "Impossible de créer le fichier de sauvegarde : {}",
+                    sauvegarde,
+                    e);
 
             System.out.println("Une erreur s'est produite");
-
         }
     }
 
-    public boolean isCorrupt(File fichier){
-        if(fichier.canRead()){
-            return false;
-        }
-        else{return true;}
+    public boolean isCorrupt(File fichier) {
+        return !fichier.canRead();
     }
 
-    // ---
     // --- Fin domaine Chargement ---
-
 }
