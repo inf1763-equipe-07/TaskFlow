@@ -148,6 +148,7 @@ public class TacheService {
     /** Confie toutes les tâches au repository, qui les écrit. */
     public void sauvegarder() throws IOException {
         repository.sauvegarder(lister());
+        logger.info("Sauvegarde effectuée : {} tâche(s)", taches.size());
     }
 
     // --- Fin domaine Sauvegarde ---
@@ -188,6 +189,7 @@ public class TacheService {
             }
         }
 
+        logger.info("{} tâche(s) chargée(s) depuis {}", resultat.size(), sauvegarde);
         return resultat;
     }
 
@@ -222,14 +224,12 @@ public class TacheService {
             logger.warn(
                     "Le fichier de sauvegarde n'existe pas : {}",
                     sauvegarde);
-            System.out.println("Le fichier n'existe pas");
 
         } catch (IOException e) {
             logger.error(
                     "Erreur lors de la lecture du fichier : {}",
                     sauvegarde,
                     e);
-            System.out.println("Erreur de lecture : " + e.getMessage());
         }
     }
 
@@ -239,23 +239,30 @@ public class TacheService {
 
     public void newFichier(File sauvegarde) {
         try {
-            sauvegarde.createNewFile();
+            boolean cree = sauvegarde.createNewFile();
 
-            System.out.println(
-                    "Aucun fichier de sauvegarde trouve, un nouveau a ete cree");
+            if (cree) {
+                logger.info("Nouveau fichier de sauvegarde créé : {}", sauvegarde);
+            } else {
+                logger.info("Le fichier de sauvegarde existe déjà : {}", sauvegarde);
+            }
 
         } catch (IOException e) {
             logger.error(
                     "Impossible de créer le fichier de sauvegarde : {}",
                     sauvegarde,
                     e);
-
-            System.out.println("Une erreur s'est produite");
         }
     }
 
     public boolean isCorrupt(File fichier) {
-        return !fichier.canRead();
+        boolean corrompu = !fichier.canRead();
+
+        if (corrompu) {
+            logger.warn("Le fichier de sauvegarde est illisible : {}", fichier);
+        }
+
+        return corrompu;
     }
 
     // --- Fin domaine Chargement ---
