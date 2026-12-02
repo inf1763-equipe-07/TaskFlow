@@ -18,10 +18,7 @@ public class FichierTacheRepository implements TacheRepository {
 
     @Override
     public void sauvegarder(List<Tache> taches) throws IOException {
-        StringBuilder texte = new StringBuilder();
-        for (Tache tache : taches) {
-            texte.append(versLigne(tache)).append('\n');
-        }
+        String texte = serialiserTaches(taches);
         try {
             // Le chemin du dossier parent
             java.nio.file.Files.createDirectories(chemin.toAbsolutePath().getParent());
@@ -57,4 +54,11 @@ public class FichierTacheRepository implements TacheRepository {
         return List.of();
     }
     
+    private static String serialiserTaches(List<Tache> taches) {
+        StringBuilder texte = new StringBuilder();
+        for (Tache tache : taches) {
+            texte.append(versLigne(tache)).append('\n');
+        }
+        return texte.toString();
+    }
 }

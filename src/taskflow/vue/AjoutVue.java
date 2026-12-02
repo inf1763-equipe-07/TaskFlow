@@ -2,7 +2,7 @@ package taskflow.vue;
 
 import taskflow.modele.Tache;
 
-public class AjoutVue extends Vue {
+public class AjoutVue extends VueTache {
 
     public AjoutVue(Console console) {
         super(console);
@@ -25,12 +25,7 @@ public class AjoutVue extends Vue {
 
     public void afficherSucces(Tache tache) {
         super.afficherSucces("Tâche ajoutée avec succès.");
-        afficher("Identifiant : " + tache.id());
-        afficher("Titre : " + tache.titre());
-        afficher("Priorité : " + tache.priorite().libelle());
-        afficher("Échéance : "
-                + (tache.echeance() == null ? "Aucune" : tache.echeance()));
-        afficher("Statut : " + tache.statut().libelle());
+        afficherDetailsTache(tache);
     }
 
     @Override

@@ -1,3 +1,4 @@
+
 package taskflow.vue;
 
 import java.util.OptionalInt;
@@ -20,13 +21,5 @@ public class TerminerVue extends Vue {
 
     public void afficherDejaTerminee(int id) {
         afficher("La tâche " + id + " est déjà terminée.");
-    }
-
-    public void afficherIdentifiantInvalide() {
-        afficherErreur("l'identifiant doit être un nombre entier.");
-    }
-
-    public void afficherIdentifiantInconnu(int id) {
-        afficherErreur("aucune tâche avec l'identifiant " + id + ".");
     }
 }

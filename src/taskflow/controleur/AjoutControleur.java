@@ -1,11 +1,9 @@
-
 package taskflow.controleur;
 
 import taskflow.modele.Tache;
 import taskflow.modele.TacheService;
 import taskflow.modele.SaisieInvalideException;
 import taskflow.vue.AjoutVue;
-import taskflow.modele.Priorite;
 
 public class AjoutControleur {
 
@@ -16,40 +14,61 @@ public class AjoutControleur {
         this.service = service;
         this.vue = vue;
     }
+
     public void ajouter() {
         
+        String titre = demanderTitreValide();
+
+        if (titre == null) {
+            return;
+        }
+
+        String prioriteSaisie = demanderPrioriteValidee();
+
+        if (prioriteSaisie == null) {
+            return;
+        }
+
+        saisirEcheanceEtCreer(titre, prioriteSaisie);
+    }
+
+    private String demanderTitreValide() {
         String titre = vue.demanderTitre();
 
         while (true) {
             if ("0".equals(titre.trim())) {
-                return;
+                return null;
             }
 
             try {
                 service.validerTitre(titre);
-                break;
+                return titre;
             } catch (SaisieInvalideException e) {
                 vue.afficherErreur(e.getMessage());
                 titre = vue.demanderTitre();
             }
         }
-
-        
+    }
+   
+    private String demanderPrioriteValidee() {
         String prioriteSaisie = vue.demanderPriorite();
 
         while (true) {
             if ("0".equals(prioriteSaisie.trim())) {
-                return;
+                return null;
             }
 
             try {
                 service.interpreterPriorite(prioriteSaisie);
-                break;
+                return prioriteSaisie;
             } catch (SaisieInvalideException e) {
                 vue.afficherErreur(e.getMessage());
                 prioriteSaisie = vue.demanderPriorite();
             }
         }
+    }
+
+    private void saisirEcheanceEtCreer(String titre, String prioriteSaisie) {
 
         String echeanceSaisie = vue.demanderEcheance();
         java.time.LocalDate echeance;
@@ -75,5 +94,4 @@ public class AjoutControleur {
             vue.afficherErreur(e.getMessage());
         }
     }
-
 }
