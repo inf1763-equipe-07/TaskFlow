@@ -230,7 +230,7 @@ public class TacheService {
         }
     }
 
-    public boolean isCorrupt(File fichier){
+    public boolean estIllisible(File fichier){
         if(fichier.canRead()){
             return false;
         }
