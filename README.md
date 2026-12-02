@@ -17,6 +17,9 @@ Application Java en console pour gérer une liste de tâches. Projet de l'équip
 - ajouter une tâche avec un titre obligatoire ;
 - choisir sa priorité : Basse, Normale ou Élevée (Normale par défaut) ;
 - lui donner une échéance facultative dès sa création ;
+- ajouter une tâche avec un titre obligatoire ;
+- choisir sa priorité : Basse, Normale ou Élevée (Normale par défaut) ;
+- lui donner une échéance facultative dès sa création ;
 - afficher la liste des tâches ;
 - marquer une tâche comme terminée ;
 - modifier la priorité d'une tâche existante ;
@@ -24,10 +27,11 @@ Application Java en console pour gérer une liste de tâches. Projet de l'équip
 - sauvegarder les tâches dans un fichier ;
 - signaler un échec de sauvegarde, sans jamais annoncer une fausse réussite ;
 - recharger les tâches au démarrage.
+- exporter le fichier de sauvegarde en .xlsx (Excel)
 
 ## Prérequis
 
-JDK 21. Le JDK fournit `javac`, qui compile le code, et `java`, qui lance le programme. On vérifie leur version dans un terminal avec `java -version` et `javac -version` : les deux doivent indiquer 21.
+JDK 21. Le JDK fournit `javac`, qui compile le code, et `java`, qui lance le programme. On vérifie leur version dans un terminal avec `java -version` et `javac -version` : les deux doivent indiquer 21. Maven
 
 ## Compiler et lancer
 
@@ -51,6 +55,18 @@ Deux options peuvent s'ajouter au lancement, seules ou ensemble :
 
 - `--demo` démarre avec deux tâches de test, les mêmes que dans `donnees-test/exemple.txt`, sans lire le fichier de données ;
 - un chemin, par exemple `java -cp target/classes taskflow.Main essai.txt`, lit et sauvegarde ce fichier au lieu de `Sauvegarde.txt`.
+
+Remarques :
+
+Maven:
+```
+mvn clean compile
+mvn exec:java -Dexec.mainClass=taskflow.Main
+```
+Deux options peuvent s'ajouter au lancement, seules ou ensemble :
+
+- `--demo` démarre avec deux tâches de test, les mêmes que dans `donnees-test/exemple.txt`, sans lire le fichier de données ;
+- un chemin, par exemple `java -cp out taskflow.Main essai.txt`, lit et sauvegarde ce fichier au lieu de `Sauvegarde.txt`.
 
 Remarques :
 
@@ -104,14 +120,60 @@ Le fichier `Sauvegarde.txt` contient alors :
 ```
 
 Pendant l'ajout, une saisie invalide affiche un message, puis la question est reposée. Par exemple, une date impossible comme `2026-02-30` donne « Erreur : La date indiquée n'existe pas dans le calendrier. ».
+On lance le programme sans fichier `Sauvegarde.txt`, on ajoute une tâche, on la sauvegarde, puis on quitte. Le menu réapparaît après chaque action ; il n'est montré qu'une fois ici.
+
+```
+TASKFLOW — Gestion des tâches
+Aucun fichier de sauvegarde trouve, un nouveau a ete cree
+
+1. Ajouter une tâche
+2. Marquer une tâche comme terminée
+3. Afficher les tâches
+4. Modifier la priorité d'une tâche
+5. Gérer une échéance
+6. Sauvegarder les tâches
+0. Quitter
+
+Votre choix : 1
+
+AJOUTER UNE TÂCHE
+
+Titre (0 = Annuler) : Préparer la présentation
+Priorité (Basse/Normale/Élevée, Entrée = Normale, 0 = Annuler) : Élevée
+Échéance (AAAA-MM-JJ, Entrée = aucune, 0 = Annuler) : 2026-11-20
+Tâche ajoutée avec succès.
+Identifiant : 1
+Titre : Préparer la présentation
+Priorité : Élevée
+Échéance : 2026-11-20
+Statut : À faire
+
+Votre choix : 6
+Tâches sauvegardées avec succès.
+
+Votre choix : 0
+
+Fermeture de TaskFlow.
+Au revoir !
+```
+
+Le fichier `Sauvegarde.txt` contient alors :
+
+```
+1;ELEVEE;2026-11-20;A_FAIRE;Préparer la présentation
+```
+
+Pendant l'ajout, une saisie invalide affiche un message, puis la question est reposée. Par exemple, une date impossible comme `2026-02-30` donne « Erreur : La date indiquée n'existe pas dans le calendrier. ».
 
 ## Fichier de données
 
+Par défaut, le fichier s'appelle `Sauvegarde.txt` et se trouve dans le dossier depuis lequel on lance le programme (la racine du dépôt avec les commandes ci-dessus). Un autre chemin peut être donné au lancement (voir Compiler et lancer). Le fichier est en UTF-8, avec une ligne par tâche : `id;priorite;echeance;statut;titre`.
 Par défaut, le fichier s'appelle `Sauvegarde.txt` et se trouve dans le dossier depuis lequel on lance le programme (la racine du dépôt avec les commandes ci-dessus). Un autre chemin peut être donné au lancement (voir Compiler et lancer). Le fichier est en UTF-8, avec une ligne par tâche : `id;priorite;echeance;statut;titre`.
 
 - Le titre est en dernier : on lit chaque ligne avec `split(";", 5)`, ce qui permet à un titre de contenir un point-virgule.
 - Une échéance vide signifie « aucune échéance ».
 - Les valeurs de priorité et de statut sont les noms internes (`BASSE`, `NORMALE`, `ELEVEE` ; `A_FAIRE`, `TERMINEE`).
+- Les identifiants sont écrits tels quels et retrouvés au rechargement.
 - Les identifiants sont écrits tels quels et retrouvés au rechargement.
 
 Exemple :
@@ -121,6 +183,7 @@ Exemple :
 2;NORMALE;;A_FAIRE;Mettre à jour le guide utilisateur
 ```
 
+Un fichier d'exemple, avec des données fictives, est fourni dans [`donnees-test/exemple.txt`](donnees-test/exemple.txt).
 Un fichier d'exemple, avec des données fictives, est fourni dans [`donnees-test/exemple.txt`](donnees-test/exemple.txt).
 
 ## Sauvegarde et rechargement
@@ -147,9 +210,16 @@ Au démarrage normal, sans `--demo`, le programme lit le fichier de données :
 
 En mode `--demo`, le fichier n'est pas lu : une sauvegarde remplace alors son contenu par les tâches en mémoire.
 
+##Exportation
+- Avec Maven, il est possible d'exporter le document de sauvegarde dans un fichier Excel.
+- Le fichier se trouve dans le dossier "export" qui se trouve avec le "README.md"
+- La première ligne est une ligne d'en-tête qui contient le nom des colonnes, et toutes les suivantes sont les tâches
+- L'application demande un nom a donné au fichier, et si aucun n'est choisi le nom par défaut est    taches_date_actuelle
+
+
 ## Architecture
 
-Le code est dans `src/main/java/taskflow`, réparti en quatre paquets :
+Le code est dans `src/taskflow`, réparti en quatre paquets :
 
 - `modele` : les tâches et leurs règles (titre, priorité, échéance, identifiants) ;
 - `vue` : l'affichage et la saisie dans la console ;
@@ -160,6 +230,13 @@ Le code est dans `src/main/java/taskflow`, réparti en quatre paquets :
 
 ## Limites connues
 
+- Aucun avertissement n'apparaît en quittant : les changements non sauvegardés sont perdus.
+- On ne peut pas supprimer une tâche.
+- Un titre ne peut pas être `0`, puisque `0` annule l'ajout.
+- Le chemin du fichier est fixé au lancement et ne change pas pendant la session.
+- Si l'écriture est interrompue (disque plein, arrêt brutal), le fichier peut rester incomplet.
+- Au chargement, les lignes mal formées sont ignorées et le démarrage continue ; la sauvegarde suivante réécrit le fichier sans elles.
+- Si la lecture échoue pour une autre raison, par exemple un fichier qui n'est pas en UTF-8, un message s'affiche, mais le programme démarre avec une liste vide ; une sauvegarde remplace alors le fichier.
 - Aucun avertissement n'apparaît en quittant : les changements non sauvegardés sont perdus.
 - On ne peut pas supprimer une tâche.
 - Un titre ne peut pas être `0`, puisque `0` annule l'ajout.

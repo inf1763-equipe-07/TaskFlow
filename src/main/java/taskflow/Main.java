@@ -21,13 +21,17 @@ import taskflow.vue.Console;
 import taskflow.vue.DemarrageVue;
 import taskflow.vue.TerminerVue;
 import taskflow.controleur.AjoutControleur;
+import taskflow.controleur.ExportControleur;
 import taskflow.vue.AjoutVue;
 import taskflow.controleur.GererEcheanceAction;
 import taskflow.vue.EcheanceVue;
+import taskflow.vue.ExportVue;
 import taskflow.controleur.ModifierPrioriteControleur;
 import taskflow.vue.ModifierPrioriteVue;
 import taskflow.controleur.SauvegarderAction;
 import taskflow.vue.SauvegardeVue;
+import taskflow.vue.ExportVue;
+import taskflow.controleur.ExportControleur;
 
 public class Main {
 
@@ -100,6 +104,13 @@ public class Main {
 
         SauvegarderAction sauvegarderAction = new SauvegarderAction(service, new SauvegardeVue(console));
         entrees.add(new Entree("Sauvegarder les tâches", sauvegarderAction::sauvegarder));
+
+
+        ExportVue exportVue = new ExportVue(console);
+
+        ExportControleur exportControleur = new ExportControleur(service, exportVue);
+
+        entrees.add(new Entree("Exporter en .xlsx", exportControleur::executer));
 
         new MenuControleur(console, entrees).lancer();
     }
