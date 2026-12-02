@@ -212,7 +212,7 @@ public class TacheService {
     }
 
 
-    public static Path newDir(Path dossier) throws IOException{
+    public static Path creerDossier(Path dossier) throws IOException{
         return Files.createDirectories(dossier);
     }
 

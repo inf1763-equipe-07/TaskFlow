@@ -65,7 +65,7 @@ public class Main {
             if (dossier !=null && !dossier.exists()){                                                   //Si un repo n'existe pas, un est creer
                 try{                
 
-                    TacheService.newDir(dossier.toPath());
+                    TacheService.creerDossier(dossier.toPath());
 
                 }catch(IOException e){
 
