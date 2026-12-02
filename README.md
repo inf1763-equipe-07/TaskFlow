@@ -227,6 +227,14 @@ Le code est dans `src/taskflow`, réparti en quatre paquets :
 - `persistance` : l'écriture du fichier de données.
 
 `Main` crée et relie les objets, puis lance le menu. Les règles détaillées sont dans [`CONTRIBUTING.md`](CONTRIBUTING.md).
+Le code est dans `src/taskflow`, réparti en quatre paquets :
+
+- `modele` : les tâches et leurs règles (titre, priorité, échéance, identifiants) ;
+- `vue` : l'affichage et la saisie dans la console ;
+- `controleur` : le menu et l'enchaînement des actions ;
+- `persistance` : l'écriture du fichier de données.
+
+`Main` crée et relie les objets, puis lance le menu. Les règles détaillées sont dans [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Limites connues
 
