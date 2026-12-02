@@ -933,3 +933,55 @@ La prochaine réunion sera consacrée à :
 - Confirmer les Issues à créer et lancer les contributions.
 
 La présente répartition reste ouverte aux remarques et aux propositions d'amélioration de chaque membre avant sa validation collective.
+
+## 15. Réunion du 2 décembre 2026 — Suivi du MP2
+
+### Objectifs
+
+- Faire le point sur l'avancement du projet.
+- Finaliser les refactorings.
+- Ajuster la répartition des contributions.
+
+### Décisions prises
+
+- Finaliser les refactorings durant la journée du 2 décembre.
+- Poursuivre les contributions techniques individuelles.
+- Intervertir les contributions de Mathieu et d'Émilien afin
+  de conserver le travail déjà réalisé et d'éviter la
+  duplication des efforts.
+- Maintenir les règles de compilation, de vérification
+  et de revue avant chaque fusion.
+
+### Nouvelle répartition des contributions
+
+| Membre | Contribution | Responsabilités complémentaires |
+|---|---|---|
+| Sofiane | Migration Maven | Coordination et documentation build.md |
+| Ahmed | JAR exécutable | Intégration et structure du filet de sécurité |
+| Marc-Raphaël | Journalisation SLF4J et Logback | Contrôle qualité et scénarios de vérification |
+| Mathieu | Compatibilité des données v1.0.0 | Script rejouer.sh, README et remise Moodle |
+| Émilien | Export Excel US-15 et US-16 | Tag, Release et organisation.md |
+
+### État d'avancement au 2 décembre à 17 h 38
+
+| Membre | Contributions réalisées ou en cours |
+|---|---|
+| Sofiane | R1 et R7 fusionnés. Migration Maven phase 1 réalisée, PR #101 en attente de validation. |
+| Ahmed | Intégration des PR, filet de sécurité (#109), R5 (#111) et préparation des R6 et R8. |
+| Marc-Raphaël | R3 fusionné (#99), journalisation en cours (#107). |
+| Mathieu | R4 fusionné (#103), prise en charge de la compatibilité et du script de vérification. |
+| Émilien | R2 en cours de correction (#102), export Excel réalisé sur les PR #106 et #104, en attente de validation et d'intégration. |
+
+### Prochaine réunion
+
+**Mercredi 2 décembre 2026 à 19 h.**
+
+Ordre du jour :
+
+- Constater l'état d'avancement du projet.
+- Vérifier la finalisation des refactorings.
+- Identifier les éventuels blocages.
+- Confirmer les travaux restants pour chaque membre.
+- Fixer une échéance collective de finalisation,
+  de vérification et de remise du projet.
+
