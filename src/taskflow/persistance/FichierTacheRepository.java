@@ -24,10 +24,7 @@ public class FichierTacheRepository implements TacheRepository {
     // ---
     @Override
     public void sauvegarder(List<Tache> taches) throws IOException {
-        StringBuilder texte = new StringBuilder();
-        for (Tache tache : taches) {
-            texte.append(versLigne(tache)).append('\n');
-        }
+        String texte = serialiserTaches(taches);
         try {
             // Le chemin absolu a toujours un dossier parent, même pour un simple « Sauvegarde.txt ».
             java.nio.file.Files.createDirectories(chemin.toAbsolutePath().getParent());
@@ -65,4 +62,11 @@ public class FichierTacheRepository implements TacheRepository {
     // ---
     // --- Fin domaine Chargement ---
     
+    private static String serialiserTaches(List<Tache> taches) {
+        StringBuilder texte = new StringBuilder();
+        for (Tache tache : taches) {
+            texte.append(versLigne(tache)).append('\n');
+        }
+        return texte.toString();
+    }
 }
