@@ -105,7 +105,7 @@ en attendant leur intégration au filet de sécurité collectif.
 
 - Issue : #110
 - Branche : refactor/R5-renommer-chargement
-- Pull Request : à compléter
+- Pull Request : [#111](https://github.com/inf1763-equipe-07/TaskFlow/pull/111)
 
 #### Avant
 
