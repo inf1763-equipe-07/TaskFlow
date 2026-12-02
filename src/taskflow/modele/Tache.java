@@ -9,7 +9,7 @@ public class Tache {
     private final int id;
     private final String titre;
     private Priorite priorite;
-    private LocalDate echeance; //null signifie aucune echeance
+    private LocalDate echeance;
     private Statut statut;
 
     public Tache(int id, String titre, Priorite priorite, LocalDate echeance, Statut statut)
@@ -39,7 +39,7 @@ public class Tache {
         return priorite;
     }
 
-    public LocalDate echeance() {
+    public LocalDate echeance() { //null signifie aucune echeance
         return echeance;
     }
 
