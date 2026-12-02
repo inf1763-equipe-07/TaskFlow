@@ -7,7 +7,7 @@ Version de référence : v1.0.0 (1e12c17)
 | ID | Mauvaise odeur | Emplacement dans v1.0.0 | Problématique | Refactoring choisi |
 |---|---|---|---|---|
 | R1 | Méthode trop longue (Long Method) | src/taskflow/controleur/AjoutControleur.java — méthode ajouter(), lignes 19 à 79 | La saisie, la validation et la création sont regroupées dans une seule méthode, ce qui complique sa lecture et sa maintenance. | Extract Method |
-| R2 | Code contient des commentaires inutiles | src/taskflow| Beaucoup de commentaires expliquent le fonctionnement de l'application ou des notes sur la séparation des travaux du premier projet , prenant de la place inutile dans le code.| Delete |
+| R2 | Commentaires (déodorant) | src/taskflow| Beaucoup de commentaires expliquent le fonctionnement de l'application ou des notes sur la séparation des travaux du premier projet , prenant de la place inutile dans le code.| Remove comments |
 | R3 |  |  |  |  |
 | R4 |  |  |  |  |
 | R5 |  |  |  |  |
