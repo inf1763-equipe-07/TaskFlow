@@ -1,10 +1,9 @@
 package taskflow.vue;
 
 import java.util.List;
-
 import taskflow.modele.Tache;
 
-public class AfficherVue extends Vue {
+public class AfficherVue extends VueTache {
 
     public AfficherVue(Console console) {
         super(console);
@@ -19,11 +18,7 @@ public class AfficherVue extends Vue {
         }
 
         for (Tache tache : taches) {
-            afficher("Identifiant : " + tache.id());
-            afficher("Titre : " + tache.titre());
-            afficher("Priorité : " + tache.priorite().libelle());
-            afficher("Échéance : " + (tache.echeance() != null ? tache.echeance() : "Aucune"));
-            afficher("Statut : " + tache.statut().libelle());
+            afficherDetailsTache(tache);
             afficher("");
         }
     }
