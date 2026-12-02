@@ -86,7 +86,7 @@ public class Main {
 
             }else{
 
-                 service.chargement(sauvegarde.toPath());
+                 service.chargerDepuis(sauvegarde.toPath());
                                                       
             }
                 

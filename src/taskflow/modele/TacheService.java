@@ -201,7 +201,7 @@ public class TacheService {
         return new Tache(id, titre, priorite, echeance, statut);
     }
 
-    public void chargement(Path sauvegarde) {
+    public void chargerDepuis(Path sauvegarde) {
         try {
             remplacer(charger(sauvegarde));
         } catch (NoSuchFileException e) {
