@@ -216,7 +216,7 @@ public class TacheService {
         return Files.createDirectories(dossier);
     }
 
-    public void newFichier(File sauvegarde){
+    public void creerFichierVide(File sauvegarde){
         try{
 
             sauvegarde.createNewFile();
