@@ -1,3 +1,4 @@
+
 package taskflow.vue;
 
 import java.util.OptionalInt;
@@ -32,5 +33,15 @@ public abstract class Vue {
 
     protected OptionalInt lireEntier(String invite) {
         return console.lireEntier(invite);
+    }
+
+    /** Affiche un message lorsque l'identifiant saisi n'est pas valide. */
+    public void afficherIdentifiantInvalide() {
+        afficherErreur("l'identifiant doit être un nombre entier.");
+    }
+
+    /** Affiche un message lorsque la tâche correspondant à l'identifiant n'existe pas. */
+    public void afficherIdentifiantInconnu(int id) {
+        afficherErreur("aucune tâche avec l'identifiant " + id + ".");
     }
 }
