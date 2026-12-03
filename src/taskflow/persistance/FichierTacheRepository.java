@@ -20,6 +20,9 @@ public class FichierTacheRepository implements TacheRepository {
     // Sépare les champs d'une ligne du fichier : id;priorite;echeance;statut;titre
     private static final String SEPARATEUR = ";";
 
+    // Nombre de champs d'une ligne. Le titre est le dernier : il peut contenir des « ; »
+    private static final int NB_CHAMPS = 5;
+
     // L'emplacement du fichier de données
     private final Path chemin;
 
@@ -70,8 +73,8 @@ public class FichierTacheRepository implements TacheRepository {
             String ligne = lignes.get(i).trim();
             if (ligne.isEmpty()) continue;
 
-            String[] champs = ligne.split(SEPARATEUR, 5);
-            if (champs.length < 5) {
+            String[] champs = ligne.split(SEPARATEUR, NB_CHAMPS);
+            if (champs.length < NB_CHAMPS) {
                 System.err.println("Ligne " + (i + 1) + " ignorée");
                 continue;
             }
