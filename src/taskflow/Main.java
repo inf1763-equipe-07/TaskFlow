@@ -35,9 +35,7 @@ import taskflow.vue.SauvegardeVue;
 import taskflow.vue.TerminerVue;
 
 /**
- * Le point d'entrée : crée les objets de l'application,
- * les relie entre eux, puis lance le menu.
- * Il ne contient aucune règle métier.
+ * Point d'entrée de l'application TaskFlow.
  */
 public class Main {
 
@@ -46,7 +44,8 @@ public class Main {
 
     public static void main(String[] args) {
 
-        // Les objets partagés
+        logger.info("Démarrage de l'application TaskFlow.");
+
         Path chemin = cheminDesDonnees(args);
 
         TacheRepository repository =
@@ -73,12 +72,10 @@ public class Main {
 
         } else {
 
-            // --- Début domaine Chargement ---
-
             // Création du dossier si nécessaire
             if (dossier != null && !dossier.exists()) {
-                try {
 
+                try {
                     TacheService.newDir(dossier.toPath());
 
                 } catch (IOException e) {
@@ -88,6 +85,11 @@ public class Main {
                             dossier,
                             e);
 
+                    console.afficherErreur(
+                            "Impossible de créer le dossier : "
+                                    + dossier);
+
+                    logger.info("Arrêt de l'application TaskFlow.");
                     return;
                 }
             }
@@ -95,30 +97,34 @@ public class Main {
             // Vérification du fichier de sauvegarde
             if (!sauvegarde.exists()) {
 
-                service.newFichier(sauvegarde);
+                service.newFichier(sauvegarde, console::afficher);
 
             } else if (service.isCorrupt(sauvegarde)) {
 
                 logger.error(
-                        "Erreur : le fichier de données est illisible. "
-                        + "Démarrage interrompu : {}",
+                        "Démarrage interrompu : fichier de données illisible : {}",
                         sauvegarde);
 
+                console.afficherErreur(
+                        "Le fichier de données est illisible. "
+                                + "Démarrage interrompu.");
+
+                logger.info("Arrêt de l'application TaskFlow.");
                 System.exit(1);
+                return;
 
             } else {
 
-                service.chargement(sauvegarde.toPath());
+                service.chargement(
+                        sauvegarde.toPath(),
+                        console::afficher);
             }
-
-            // --- Fin domaine Chargement ---
         }
 
-        // Les entrées du menu
+        // Construction du menu
         List<Entree> entrees = new ArrayList<>();
 
-        // --- Début domaine Ajout ---
-
+        // Domaine Ajout
         AjoutVue ajoutVue = new AjoutVue(console);
 
         AjoutControleur ajoutControleur =
@@ -128,11 +134,7 @@ public class Main {
                 "Ajouter une tâche",
                 ajoutControleur::ajouter));
 
-        // --- Fin domaine Ajout ---
-
-
-        // --- Début domaine Consultation et modification ---
-
+        // Domaine Consultation et modification
         TerminerVue terminerVue = new TerminerVue(console);
 
         TerminerControleur terminerControleur =
@@ -163,11 +165,7 @@ public class Main {
                 "Modifier la priorité d'une tâche",
                 modifierPrioriteControleur::modifier));
 
-        // --- Fin domaine Consultation et modification ---
-
-
-        // --- Début domaine Échéance ---
-
+        // Domaine Échéance
         EcheanceVue echeanceVue = new EcheanceVue(console);
 
         GererEcheanceAction gererEcheanceAction =
@@ -177,11 +175,7 @@ public class Main {
                 "Gérer une échéance",
                 gererEcheanceAction::gerer));
 
-        // --- Fin domaine Échéance ---
-
-
-        // --- Début domaine Sauvegarde ---
-
+        // Domaine Sauvegarde
         SauvegarderAction sauvegarderAction =
                 new SauvegarderAction(
                         service,
@@ -191,13 +185,13 @@ public class Main {
                 "Sauvegarder les tâches",
                 sauvegarderAction::sauvegarder));
 
-        // --- Fin domaine Sauvegarde ---
-
         logger.info(
                 "Menu TaskFlow initialisé avec {} entrées.",
                 entrees.size());
 
         new MenuControleur(console, entrees).lancer();
+
+        logger.info("Arrêt de l'application TaskFlow.");
     }
 
     /**
