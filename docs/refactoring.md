@@ -276,7 +276,7 @@ Aucune sortie de référence modifiée. Aucun changement de comportement.
 
 - Issue : #95
 - Branche : refactor/R6-constantes-format-fichier
-- Pull Request : à compléter
+- Pull Request : [#118](https://github.com/inf1763-equipe-07/TaskFlow/pull/118)
 
 #### Avant
 
