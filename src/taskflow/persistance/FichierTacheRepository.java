@@ -17,6 +17,9 @@ import taskflow.modele.TacheRepository;
 
 public class FichierTacheRepository implements TacheRepository {
 
+    // Sépare les champs d'une ligne du fichier : id;priorite;echeance;statut;titre
+    private static final String SEPARATEUR = ";";
+
     // L'emplacement du fichier de données
     private final Path chemin;
 
@@ -53,7 +56,7 @@ public class FichierTacheRepository implements TacheRepository {
         // Sans échéance, le champ reste vide
         String echeance = tache.echeance() == null ? "" : tache.echeance().toString();
 
-        return String.join(";", String.valueOf(tache.id()), tache.priorite().name(), echeance,
+        return String.join(SEPARATEUR, String.valueOf(tache.id()), tache.priorite().name(), echeance,
 
                 tache.statut().name(), tache.titre());
     }
@@ -67,7 +70,7 @@ public class FichierTacheRepository implements TacheRepository {
             String ligne = lignes.get(i).trim();
             if (ligne.isEmpty()) continue;
 
-            String[] champs = ligne.split(";", 5);
+            String[] champs = ligne.split(SEPARATEUR, 5);
             if (champs.length < 5) {
                 System.err.println("Ligne " + (i + 1) + " ignorée");
                 continue;
