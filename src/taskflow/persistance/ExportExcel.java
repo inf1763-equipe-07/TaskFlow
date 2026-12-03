@@ -57,10 +57,11 @@ public class ExportExcel {
                 row.createCell(0).setCellValue(t.id());
                 row.createCell(1).setCellValue(t.titre());
                 row.createCell(2).setCellValue(t.priorite().name());
-                Cell c = row.createCell(3);
-                c.setCellValue(t.echeance());
-                c.setCellStyle(styleDate);
-                
+                if (t.echeance() != null) {
+                    Cell c = row.createCell(3);
+                    c.setCellValue(t.echeance());
+                    c.setCellStyle(styleDate);
+                }
                 row.createCell(4).setCellValue(t.statut().name());
             }
 

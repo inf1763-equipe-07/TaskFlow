@@ -32,7 +32,7 @@ public class ExportControleur {
             Path fichier = ExportExcel.exporter(service.lister(), DOSSIER_EXPORT, nom);
             vue.afficherSucces(fichier);
         } catch (IOException e) {
-           
+            vue.afficherErreur(e.getMessage());
         }
     }
 }
