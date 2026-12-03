@@ -65,7 +65,7 @@ public class Main {
             if (dossier !=null && !dossier.exists()){                                                   //Si un repo n'existe pas, un est creer
                 try{                
 
-                    TacheService.newDir(dossier.toPath());
+                    TacheService.creerDossier(dossier.toPath());
 
                 }catch(IOException e){
 
@@ -78,15 +78,15 @@ public class Main {
 
             if(!sauvegarde.exists()){
                 
-                service.newFichier(sauvegarde);                      //US-13, creation d'un fichier s'il n'existe pas
+                service.creerFichierVide(sauvegarde);                      //US-13, creation d'un fichier s'il n'existe pas
                 
-            }else if(service.isCorrupt(sauvegarde)){                 //US-14, verification de la lisibilite du fichier
+            }else if(service.estIllisible(sauvegarde)){                 //US-14, verification de la lisibilite du fichier
                 System.err.println("Erreur: Le fichier de données est illisible. Démarrage interrompu");
                 System.exit(1);                                
 
             }else{
 
-                 service.chargement(sauvegarde.toPath());
+                 service.chargerDepuis(sauvegarde.toPath());
                                                       
             }
                 

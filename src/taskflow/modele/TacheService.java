@@ -201,7 +201,7 @@ public class TacheService {
         return new Tache(id, titre, priorite, echeance, statut);
     }
 
-    public void chargement(Path sauvegarde) {
+    public void chargerDepuis(Path sauvegarde) {
         try {
             remplacer(charger(sauvegarde));
         } catch (NoSuchFileException e) {
@@ -212,11 +212,11 @@ public class TacheService {
     }
 
 
-    public static Path newDir(Path dossier) throws IOException{
+    public static Path creerDossier(Path dossier) throws IOException{
         return Files.createDirectories(dossier);
     }
 
-    public void newFichier(File sauvegarde){
+    public void creerFichierVide(File sauvegarde){
         try{
 
             sauvegarde.createNewFile();
@@ -230,7 +230,7 @@ public class TacheService {
         }
     }
 
-    public boolean isCorrupt(File fichier){
+    public boolean estIllisible(File fichier){
         if(fichier.canRead()){
             return false;
         }
