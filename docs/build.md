@@ -136,11 +136,22 @@ de l'intégration de la journalisation et de l'export Excel.
 | JAR | 3.5.1 | Création du JAR simple |
 | Shade | 3.6.2 | Création du JAR avec ses dépendances |
 
-Le plugin Shade est préconfiguré dans pluginManagement,
-mais n'est pas encore activé.
+### JAR exécutable (volet D)
 
-Son intégration et la validation du JAR exécutable
-seront réalisées dans une contribution distincte.
+Le plugin Shade est rattaché à la phase `package` : `./mvnw clean package` produit, en plus du JAR simple, le JAR exécutable `target/taskflow-<version>-all.jar`, qui se lance avec `java -jar`.
+
+| Élément de la configuration | Rôle |
+|---|---|
+| `<phase>package</phase>` + goal `shade` | Le JAR exécutable est construit à chaque `package`, sans commande supplémentaire |
+| `shadedArtifactAttached` + classifier `all` | Le JAR simple est conservé ; le JAR exécutable porte le suffixe `-all` |
+| `ManifestResourceTransformer` + `mainClass` | Écrit `Main-Class: taskflow.Main` dans le manifeste : `java -jar` sait quelle classe lancer |
+| `Multi-Release: true` | `log4j-api` contient des classes propres à Java 9 et plus ; sans cette entrée, Java les ignorerait |
+| `ServicesResourceTransformer` | Fusionne les fichiers `META-INF/services` des bibliothèques au lieu d'en garder un seul |
+| Exclusions (`*.SF`, `*.DSA`, `*.RSA`, `module-info.class`, `MANIFEST.MF`) | Signatures et descripteurs propres à chaque bibliothèque, invalides une fois les classes réunies dans un seul JAR |
+
+**Pourquoi Shade plutôt que maven-assembly-plugin (semaine 7).** L'énoncé (§6.1) accepte les deux. La recette `jar-with-dependencies` d'assembly copie les fichiers des bibliothèques les uns sur les autres : quand deux bibliothèques fournissent le même fichier, un seul est gardé. C'est le cas ici : `poi` et `poi-ooxml` déclarent toutes deux `META-INF/services/org.apache.poi.ss.usermodel.WorkbookProvider` (fabriques `.xls` et `.xlsx`). Avec assembly, l'une des deux serait perdue ; avec Shade, `ServicesResourceTransformer` les fusionne. Dans le JAR produit, le fichier contient bien `XSSFWorkbookFactory` et `HSSFWorkbookFactory`.
+
+**Taille.** Le JAR simple fait environ 38 Ko ; le JAR exécutable environ 21 Mo, dont l'essentiel vient d'Apache POI et de ses dépendances (`poi-ooxml-lite`, `xmlbeans`, `commons-compress`…).
 
 ## 7. Vérifications réalisées
 
