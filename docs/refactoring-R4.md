@@ -13,7 +13,7 @@
 
 - Issue : [#93](https://github.com/inf1763-equipe-07/TaskFlow/issues/93)
 - Branche : refactor/R4-simplifier-sauvegarde
-- Pull Request : à compléter
+- Pull Request : [#103](https://github.com/inf1763-equipe-07/TaskFlow/pull/103)
 
 ## Avant
 

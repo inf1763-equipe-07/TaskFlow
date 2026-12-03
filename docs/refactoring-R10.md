@@ -8,7 +8,7 @@
 
 - Issue : [#92](https://github.com/inf1763-equipe-07/TaskFlow/issues/92)
 - Branche : refactor/R10-simplifier-echeance
-- Pull Request : à compléter
+- Pull Request : [#113](https://github.com/inf1763-equipe-07/TaskFlow/pull/113)
 
 ## Avant
 
@@ -92,8 +92,11 @@ se terminent par une sauvegarde, pour comparer aussi le fichier écrit.
 
 Aucune sortie de référence modifiée. Aucun changement de comportement.
 
-Limites : les scénarios d'échéance et leurs références restent provisoirement locaux,
-en attendant la fusion de #109. Sous Windows, `chmod 000` n'a pas d'effet :
+Les scénarios d'échéance et leurs références sont disponibles dans le commit
+[012fc46](https://github.com/inf1763-equipe-07/TaskFlow/commit/012fc46), en attendant leur intégration
+au filet de sécurité collectif (#108).
+
+Limite : sous Windows, `chmod 000` n'a pas d'effet :
 `demarrage-05-fichier-illisible` ne teste pas le cas du fichier illisible.
 
 Ce fichier sera intégré à `docs/refactoring.md` après la fusion des PR ouvertes qui modifient ce fichier.
