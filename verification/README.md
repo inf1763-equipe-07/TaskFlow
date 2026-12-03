@@ -43,6 +43,13 @@ Une PR de refactoring ne modifie jamais une référence. Si une référence doit
 | `demarrage-04-dossier-absent` | Création du dossier puis du fichier | Argument `nouveau-dossier/Sauvegarde.txt` |
 | `demarrage-05-fichier-illisible` | Message d'erreur et arrêt avec le code 1 | Fichier d'exemple illisible |
 | `persistance-01-sauvegarde` | Ajout de deux tâches puis sauvegarde : format du fichier écrit | Fichier d'exemple |
+| `echeance-01-definir` | Définir une échéance sur une tâche qui n'en a pas, puis sauvegarder | Fichier d'exemple |
+| `echeance-02-modifier` | Modifier une échéance existante, puis sauvegarder | Fichier d'exemple |
+| `echeance-03-retirer` | Retirer une échéance, puis sauvegarder | Fichier d'exemple |
+| `echeance-04-annuler` | Annuler (choix 0) : aucune modification | Fichier d'exemple |
+| `echeance-05-date-invalide` | Date impossible (2026-02-30), mauvais format (20-11-2026), saisie vide : échéance inchangée | Fichier d'exemple |
+| `echeance-06-identifiant-invalide` | Identifiant inconnu (99), non numérique (abc), nul (0) et négatif (-3) | Fichier d'exemple |
+| `echeance-07-action-invalide` | Action inconnue (9) | Fichier d'exemple |
 
 ## Limites connues
 
