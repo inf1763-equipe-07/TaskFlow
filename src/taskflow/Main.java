@@ -35,7 +35,7 @@ import taskflow.vue.SauvegardeVue;
 public class Main {
 
     public static void main(String[] args) {
-        // Les objets partagés
+
         Path chemin =cheminDesDonnees(args);
         TacheRepository repository = new FichierTacheRepository(chemin);
         TacheService service = new TacheService(repository);
@@ -66,12 +66,10 @@ public class Main {
             
 
             if(!sauvegarde.exists()){
-               
-                service.newFichier(sauvegarde);
                 
-                service.creerFichierVide(sauvegarde);                      //US-13, creation d'un fichier s'il n'existe pas
+                service.creerFichierVide(sauvegarde);
                 
-            }else if(service.estIllisible(sauvegarde)){                 //US-14, verification de la lisibilite du fichier
+            }else if(service.estIllisible(sauvegarde)){
                 System.err.println("Erreur: Le fichier de données est illisible. Démarrage interrompu");
                 System.exit(1);                                
 
