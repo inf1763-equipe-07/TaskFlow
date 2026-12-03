@@ -9,7 +9,16 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Garde la liste des tâches et applique les règles qui les concernent.
+ */
 public class TacheService {
+
+    private static final Logger logger =
+            LoggerFactory.getLogger(TacheService.class);
 
     private final TacheRepository repository;
     private final List<Tache> taches = new ArrayList<>();
@@ -18,6 +27,7 @@ public class TacheService {
 
     public TacheService(TacheRepository repository) {
         this.repository = repository;
+        logger.info("Service des tâches initialisé.");
     }
 
     public List<Tache> lister() {
@@ -30,17 +40,12 @@ public class TacheService {
                 return Optional.of(tache);
             }
         }
+
         return Optional.empty();
     }
 
-
     /**
-     * Remplace toutes les tâches et recalcule le prochain identifiant (plus grand + 1).
-     * La liste est copiée avant de vider les tâches actuelles : si elle est invalide,
-     * rien n'est perdu. Sert au chargement et au mode --demo.
-     *
-     * @param nouvelles liste des tâches qui remplacera la liste actuelle
-     * @throws NullPointerException si la liste ou l'une de ses tâches est null
+     * Remplace toutes les tâches et recalcule le prochain identifiant.
      */
     public void remplacer(List<Tache> nouvelles) {
         List<Tache> copie = List.copyOf(nouvelles);
@@ -49,37 +54,60 @@ public class TacheService {
         taches.addAll(copie);
 
         prochainId = taches.stream()
-            .mapToInt(Tache::id)
-            .max()
-            .orElse(0) + 1;
+                .mapToInt(Tache::id)
+                .max()
+                .orElse(0) + 1;
+
+        logger.info(
+                "Liste des tâches remplacée : {} tâche(s).",
+                taches.size());
     }
 
     private int prendreProchainId() {
         return prochainId++;
     }
 
-    public void validerTitre(String titre) throws SaisieInvalideException {
+    // --- Domaine Ajout ---
+
+    public void validerTitre(String titre)
+            throws SaisieInvalideException {
+
         if (titre == null || titre.isBlank()) {
-            throw new SaisieInvalideException("Le titre est obligatoire.");
+            logger.warn("Tentative d'ajout avec un titre vide.");
+            throw new SaisieInvalideException(
+                    "Le titre est obligatoire.");
         }
     }
 
     public Priorite interpreterPriorite(String saisie)
             throws SaisieInvalideException {
+
         if (saisie == null || saisie.isBlank()) {
             return Priorite.NORMALE;
         }
 
-        return Priorite.depuisLibelle(saisie);
+        try {
+            return Priorite.depuisLibelle(saisie);
+        } catch (SaisieInvalideException e) {
+            logger.warn(
+                    "Priorité invalide saisie : {}.",
+                    saisie);
+            throw e;
+        }
     }
 
     public LocalDate interpreterEcheance(String saisie)
             throws SaisieInvalideException {
+
         if (saisie == null || saisie.isBlank()) {
             return null;
         }
 
         if (!saisie.matches("\\d{4}-\\d{2}-\\d{2}")) {
+            logger.warn(
+                    "Format de date invalide : {}.",
+                    saisie);
+
             throw new SaisieInvalideException(
                     "La date doit respecter le format AAAA-MM-JJ.");
         }
@@ -87,23 +115,33 @@ public class TacheService {
         try {
             return LocalDate.parse(saisie);
         } catch (DateTimeParseException e) {
+            logger.warn(
+                    "Date inexistante saisie : {}.",
+                    saisie);
+
             throw new SaisieInvalideException(
                     "La date indiquée n'existe pas dans le calendrier.");
         }
     }
 
-    public Tache ajouter(String titre) throws SaisieInvalideException {
+    public Tache ajouter(String titre)
+            throws SaisieInvalideException {
         return ajouter(titre, null, null);
     }
 
-    public Tache ajouter(String titre, String prioriteSaisie)
+    public Tache ajouter(
+            String titre,
+            String prioriteSaisie)
             throws SaisieInvalideException {
         return ajouter(titre, prioriteSaisie, null);
     }
 
-    public Tache ajouter(String titre, String prioriteSaisie,
-                         LocalDate echeance)
+    public Tache ajouter(
+            String titre,
+            String prioriteSaisie,
+            LocalDate echeance)
             throws SaisieInvalideException {
+
         validerTitre(titre);
         Priorite priorite = interpreterPriorite(prioriteSaisie);
 
@@ -116,15 +154,37 @@ public class TacheService {
         );
 
         taches.add(nouvelle);
+
+        logger.info(
+                "Tâche ajoutée : identifiant {}, priorité {}.",
+                nouvelle.id(),
+                nouvelle.priorite());
+
         return nouvelle;
     }
 
-    public void sauvegarder() throws java.io.IOException {
+    // --- Domaine Sauvegarde ---
+
+    public void sauvegarder() throws IOException {
         repository.sauvegarder(lister());
+
+        logger.info(
+                "Sauvegarde effectuée : {} tâche(s).",
+                taches.size());
     }
 
-    public void chargerDepuis(Path sauvegarde) throws IOException {
-        remplacer(repository.charger(sauvegarde));
-    }
+    // --- Domaine Chargement ---
 
+    public void chargerDepuis(Path sauvegarde)
+            throws IOException {
+
+        List<Tache> chargees = repository.charger(sauvegarde);
+
+        remplacer(chargees);
+
+        logger.info(
+                "Chargement terminé depuis {} : {} tâche(s).",
+                sauvegarde,
+                chargees.size());
+    }
 }
