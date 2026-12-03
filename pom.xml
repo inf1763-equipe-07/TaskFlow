@@ -72,8 +72,6 @@
 
     <build>
 
-        <!-- Configuration temporaire avant le déplacement des sources -->
-        <sourceDirectory>src</sourceDirectory>
 
         <plugins>
 
