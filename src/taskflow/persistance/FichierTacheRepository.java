@@ -17,8 +17,17 @@ import taskflow.modele.TacheRepository;
 
 public class FichierTacheRepository implements TacheRepository {
 
+    // Sépare les champs d'une ligne du fichier : id;priorite;echeance;statut;titre
+    private static final String SEPARATEUR = ";";
+
+    // Nombre de champs d'une ligne. Le titre est le dernier : il peut contenir des « ; »
+    private static final int NB_CHAMPS = 5;
+
     // L'emplacement du fichier de données
     private final Path chemin;
+
+    // Les lignes ignorées lors du dernier chargement, avec leur raison
+    private final List<String> lignesIgnorees = new ArrayList<>();
 
     public FichierTacheRepository(Path chemin) {
         this.chemin = chemin;
@@ -53,7 +62,7 @@ public class FichierTacheRepository implements TacheRepository {
         // Sans échéance, le champ reste vide
         String echeance = tache.echeance() == null ? "" : tache.echeance().toString();
 
-        return String.join(";", String.valueOf(tache.id()), tache.priorite().name(), echeance,
+        return String.join(SEPARATEUR, String.valueOf(tache.id()), tache.priorite().name(), echeance,
 
                 tache.statut().name(), tache.titre());
     }
@@ -62,21 +71,22 @@ public class FichierTacheRepository implements TacheRepository {
     public List<Tache> charger(Path sauvegarde) throws IOException {
         List<String> lignes = Files.readAllLines(sauvegarde, StandardCharsets.UTF_8);
         List<Tache> resultat = new ArrayList<>();
+        lignesIgnorees.clear();
 
         for (int i = 0; i < lignes.size(); i++) {
             String ligne = lignes.get(i).trim();
             if (ligne.isEmpty()) continue;
 
-            String[] champs = ligne.split(";", 5);
-            if (champs.length < 5) {
-                System.err.println("Ligne " + (i + 1) + " ignorée");
+            String[] champs = ligne.split(SEPARATEUR, NB_CHAMPS);
+            if (champs.length < NB_CHAMPS) {
+                lignesIgnorees.add("Ligne " + (i + 1) + " ignorée");
                 continue;
             }
 
             try {
                 resultat.add(parserLigne(champs));
             } catch (Exception e) {
-                System.err.println("Ligne " + (i + 1) + " ignorée (" + e.getMessage() + ")");
+                lignesIgnorees.add("Ligne " + (i + 1) + " ignorée (" + e.getMessage() + ")");
             }
         }
 
@@ -108,6 +118,11 @@ public class FichierTacheRepository implements TacheRepository {
             texte.append(versLigne(tache)).append('\n');
         }
         return texte.toString();
+    }
+
+    /** Les lignes ignorées lors du dernier chargement, avec leur raison (liste vide si aucune). */
+    public List<String> lignesIgnorees() {
+        return List.copyOf(lignesIgnorees);
     }
 
     public static Path creerDossier(Path dossier) throws IOException{

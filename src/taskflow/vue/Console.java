@@ -35,6 +35,11 @@ public class Console {
         ecran.println(texte);
     }
 
+    /** Écrit sur la sortie d'erreur (stderr), pour les erreurs qui arrêtent le démarrage. */
+    public void afficherSurErreur(String texte) {
+        System.err.println(texte);
+    }
+
     public void afficherErreur(String message) {
         afficher("Erreur : " + message);
     }

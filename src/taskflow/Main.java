@@ -1,16 +1,12 @@
 package taskflow;
 
-import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
-import java.io.BufferedWriter;
-import java.io.FileWriter;
-import java.io.File;
-import java.io.IOException;
 
 import taskflow.controleur.AfficherControleur;
+import taskflow.controleur.DemarrageControleur;
 import taskflow.controleur.MenuControleur;
 import taskflow.controleur.MenuControleur.Entree;
 import taskflow.controleur.TerminerControleur;
@@ -18,11 +14,11 @@ import taskflow.modele.Priorite;
 import taskflow.modele.SaisieInvalideException;
 import taskflow.modele.Statut;
 import taskflow.modele.Tache;
-import taskflow.modele.TacheRepository;
 import taskflow.modele.TacheService;
 import taskflow.persistance.FichierTacheRepository;
 import taskflow.vue.AfficherVue;
 import taskflow.vue.Console;
+import taskflow.vue.DemarrageVue;
 import taskflow.vue.TerminerVue;
 import taskflow.controleur.AjoutControleur;
 import taskflow.vue.AjoutVue;
@@ -41,8 +37,7 @@ public class Main {
         FichierTacheRepository repository = new FichierTacheRepository(chemin);
         TacheService service = new TacheService(repository);
         Console console = new Console();
-        File sauvegarde = chemin.toFile();
-        File dossier = sauvegarde.getParentFile();
+        DemarrageVue demarrageVue = new DemarrageVue(console);
 
         console.afficher("TASKFLOW — Gestion des tâches");
 
@@ -51,46 +46,16 @@ public class Main {
             service.remplacer(tachesDeDemonstration());
             console.afficher("Mode démonstration : 2 tâches de test chargées.");
         } else {
+            DemarrageControleur demarrage =
+                    new DemarrageControleur(repository, service, demarrageVue, chemin.toFile());
 
-            if (dossier !=null && !dossier.exists()){
-                try{                
-
-                    FichierTacheRepository.creerDossier(dossier.toPath());
-
-                }catch(IOException e){
-
-                    System.err.println("Une erreur est survenue lors de la creation du dossier");
-
-                    return;
-                }
+            DemarrageControleur.Resultat resultat = demarrage.demarrer();
+            if (resultat == DemarrageControleur.Resultat.ARRETER) {
+                return;
             }
-            
-
-            if(!sauvegarde.exists()){
-                
-                try {
-                    repository.creerFichierVide(sauvegarde);
-                    System.out.println("Aucun fichier de sauvegarde trouve, un nouveau a ete cree");
-                } catch (IOException e) {
-                    System.out.println("Une erreur s'est produite");
-                }
-                
-            }else if(repository.estIllisible(sauvegarde)){
-                System.err.println("Erreur: Le fichier de données est illisible. Démarrage interrompu");
-                System.exit(1);                                
-
-            }else{
-
-                try {
-                    service.chargerDepuis(sauvegarde.toPath());
-                } catch (NoSuchFileException e) {
-                    System.out.println("Le fichier n'existe pas");
-                } catch (IOException e) {
-                    System.out.println("Erreur de lecture : " + e.getMessage());
-                }
-                                                      
+            if (resultat == DemarrageControleur.Resultat.ARRETER_EN_ERREUR) {
+                System.exit(1);
             }
-                
         }
 
 
