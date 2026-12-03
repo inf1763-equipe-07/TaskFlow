@@ -8,6 +8,7 @@ Version de référence : v1.0.0 (1e12c17)
 |---|---|---|---|---|
 | R1 | Méthode trop longue (Long Method) | src/taskflow/controleur/AjoutControleur.java — méthode ajouter(), lignes 19 à 79 | La saisie, la validation et la création sont regroupées dans une seule méthode, ce qui complique sa lecture et sa maintenance. | Extract Method |
 | R5 | Noms mystérieux (Mysterious Name) | src/taskflow/modele/TacheService.java — newDir (l. 201-203), newFichier (l. 205-217), isCorrupt (l. 219-224), chargement (l. 190-198) ; appels dans Main.java, l. 68, 81, 83, 89 | Les noms mélangent anglais et français ; isCorrupt teste seulement le droit de lecture, pas le contenu ; charger et chargement se confondent. | Rename |
+| R6 | Nombre et chaîne magiques, modification en rafale (Shotgun Surgery) | src/taskflow/modele/TacheService.java — `split(";", 5)` (l. 168) et `champs.length < 5` (l. 169) ; src/taskflow/persistance/FichierTacheRepository.java — `String.join(";", …)` (l. 50) | Le format du fichier est défini par des valeurs écrites en dur à plusieurs endroits : changer le séparateur à l'écriture sans la lecture empêcherait de recharger les fichiers. Le 5 ne dit pas qu'il s'agit du nombre de champs, titre compris. | Replace Magic Literal (constantes) |
 | R8 | Responsabilités mêlées, couplage fort (affichage et lecture du fichier dans le modèle) | src/taskflow/modele/TacheService.java — charger (l. 160-188), chargement (l. 190-198), newDir, newFichier, isCorrupt (l. 201-224), System.out/err l. 170, 184, 194, 196, 210, 214 ; squelette FichierTacheRepository.charger (l. 62-64) | Le modèle dépend de java.io, java.nio et de la console : impossible de changer le format du fichier ou un message sans toucher aux règles des tâches. La lecture et l'écriture du fichier sont dans deux classes différentes. | Move Function |
 
 ## 2. Refactorings réalisés
@@ -268,5 +269,58 @@ public boolean estIllisible(File fichier) { … }
 Après chaque pas : compilation avec Java 21, puis `verification/rejouer.sh` : **6 OK, 0 KO**. `stdout`, `stderr`, code de sortie et fichier de données final identiques aux références de `v1.0.0`. Les messages sont restés identiques au caractère près et sur le même flux.
 
 Limite : les messages « Le fichier n'existe pas », « Erreur de lecture » et « Une erreur s'est produite » ne sont produits par aucun scénario (ils demandent une erreur d'entrée-sortie au moment précis de la lecture ou de la création). Leur conservation se vérifie à la lecture du diff : même texte, même flux, même condition.
+
+Aucune sortie de référence modifiée. Aucun changement de comportement.
+
+### R6 — Constantes du format de fichier
+
+- Issue : #95
+- Branche : refactor/R6-constantes-format-fichier
+- Pull Request : [#118](https://github.com/inf1763-equipe-07/TaskFlow/pull/118)
+
+#### Avant
+
+Après R8, la lecture et l'écriture sont dans `FichierTacheRepository`, mais le format reste décrit par des valeurs écrites en dur :
+
+```java
+return String.join(";", String.valueOf(tache.id()), tache.priorite().name(), echeance,
+        tache.statut().name(), tache.titre());
+…
+String[] champs = ligne.split(";", 5);
+if (champs.length < 5) {
+```
+
+#### Après
+
+```java
+// Sépare les champs d'une ligne du fichier : id;priorite;echeance;statut;titre
+private static final String SEPARATEUR = ";";
+
+// Nombre de champs d'une ligne. Le titre est le dernier : il peut contenir des « ; »
+private static final int NB_CHAMPS = 5;
+…
+return String.join(SEPARATEUR, String.valueOf(tache.id()), tache.priorite().name(), echeance,
+        tache.statut().name(), tache.titre());
+…
+String[] champs = ligne.split(SEPARATEUR, NB_CHAMPS);
+if (champs.length < NB_CHAMPS) {
+```
+
+#### Ce que ça facilite
+
+- La lecture et l'écriture partagent le même séparateur : on ne peut plus modifier l'un sans l'autre.
+- `NB_CHAMPS` explique pourquoi `split` est limité : le titre, en dernier, garde ses « ; ».
+- Ajouter un champ au format (par exemple une date de création) se fera en un seul endroit.
+
+#### Refactoring par petits pas
+
+| Commit | Transformation | `rejouer.sh` |
+|---|---|---|
+| 072c72b | `";"` → constante `SEPARATEUR` (lecture et écriture) | 6 OK, 0 KO |
+| 1edd0ac | `5` → constante `NB_CHAMPS` (`split` et test de longueur) | 6 OK, 0 KO |
+
+#### Vérification de non-régression
+
+Après chaque pas : compilation avec Java 21, puis `verification/rejouer.sh` : **6 OK, 0 KO**. Les scénarios `demarrage-02` et `demarrage-03` vérifient la lecture (lignes incomplètes, titre contenant « ; »), et `persistance-01` le fichier écrit, comparé à la référence.
 
 Aucune sortie de référence modifiée. Aucun changement de comportement.
