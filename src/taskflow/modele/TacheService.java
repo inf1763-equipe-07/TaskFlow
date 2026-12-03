@@ -34,10 +34,14 @@ public class TacheService {
     }
 
 
-/**
- * @param nouvelles liste des tâches qui remplacera la liste actuelle
- * @throws NullPointerException si la liste ou l'une de ses tâches est null
- */
+    /**
+     * Remplace toutes les tâches et recalcule le prochain identifiant (plus grand + 1).
+     * La liste est copiée avant de vider les tâches actuelles : si elle est invalide,
+     * rien n'est perdu. Sert au chargement et au mode --demo.
+     *
+     * @param nouvelles liste des tâches qui remplacera la liste actuelle
+     * @throws NullPointerException si la liste ou l'une de ses tâches est null
+     */
     public void remplacer(List<Tache> nouvelles) {
         List<Tache> copie = List.copyOf(nouvelles);
 
