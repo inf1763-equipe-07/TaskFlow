@@ -1,5 +1,7 @@
 package taskflow;
 
+import java.io.File;
+import java.io.IOException;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -47,22 +49,19 @@ public class Main {
 
         console.afficher("TASKFLOW — Gestion des tâches");
 
-        // Avec --demo, on part de deux tâches de test au lieu du fichier de données
         if (List.of(args).contains("--demo")) {
             service.remplacer(tachesDeDemonstration());
             console.afficher("Mode démonstration : 2 tâches de test chargées.");
         } else {
-            DemarrageControleur demarrage =
-                    new DemarrageControleur(repository, service, demarrageVue, chemin.toFile());
 
             if (dossier !=null && !dossier.exists()){
                 try{                
 
-                    FichierTacheRepository.creerDossier(dossier.toPath());
+                    TacheService.creerDossier(dossier.toPath());
 
                 }catch(IOException e){
 
-                    demarrageVue.afficherErreurCreationDossier();
+                    System.err.println("Une erreur est survenue lors de la creation du dossier");
 
                     return;
                 }
@@ -71,28 +70,18 @@ public class Main {
 
             if(!sauvegarde.exists()){
                 
-                try {
-                    repository.creerFichierVide(sauvegarde);
-                    demarrageVue.afficherFichierCree();
-                } catch (IOException e) {
-                    demarrageVue.afficherErreurCreationFichier();
-                }
+                service.creerFichierVide(sauvegarde);
                 
-            }else if(repository.estIllisible(sauvegarde)){
-                demarrageVue.afficherFichierIllisible();
+            }else if(service.estIllisible(sauvegarde)){
+                System.err.println("Erreur: Le fichier de données est illisible. Démarrage interrompu");
                 System.exit(1);                                
 
             }else{
 
-                try {
-                    service.chargerDepuis(sauvegarde.toPath());
-                } catch (NoSuchFileException e) {
-                    demarrageVue.afficherFichierInexistant();
-                } catch (IOException e) {
-                    demarrageVue.afficherErreurLecture(e.getMessage());
-                }
+                 service.chargerDepuis(sauvegarde.toPath());
                                                       
             }
+                
         }
 
 
