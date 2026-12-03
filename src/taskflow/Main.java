@@ -14,7 +14,6 @@ import taskflow.modele.Priorite;
 import taskflow.modele.SaisieInvalideException;
 import taskflow.modele.Statut;
 import taskflow.modele.Tache;
-import taskflow.modele.TacheRepository;
 import taskflow.modele.TacheService;
 import taskflow.persistance.FichierTacheRepository;
 import taskflow.vue.AfficherVue;

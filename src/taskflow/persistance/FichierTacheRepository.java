@@ -26,6 +26,9 @@ public class FichierTacheRepository implements TacheRepository {
     // L'emplacement du fichier de données
     private final Path chemin;
 
+    // Les lignes ignorées lors du dernier chargement, avec leur raison
+    private final List<String> lignesIgnorees = new ArrayList<>();
+
     public FichierTacheRepository(Path chemin) {
         this.chemin = chemin;
     }
@@ -68,6 +71,7 @@ public class FichierTacheRepository implements TacheRepository {
     public List<Tache> charger(Path sauvegarde) throws IOException {
         List<String> lignes = Files.readAllLines(sauvegarde, StandardCharsets.UTF_8);
         List<Tache> resultat = new ArrayList<>();
+        lignesIgnorees.clear();
 
         for (int i = 0; i < lignes.size(); i++) {
             String ligne = lignes.get(i).trim();
@@ -75,14 +79,14 @@ public class FichierTacheRepository implements TacheRepository {
 
             String[] champs = ligne.split(SEPARATEUR, NB_CHAMPS);
             if (champs.length < NB_CHAMPS) {
-                System.err.println("Ligne " + (i + 1) + " ignorée");
+                lignesIgnorees.add("Ligne " + (i + 1) + " ignorée");
                 continue;
             }
 
             try {
                 resultat.add(parserLigne(champs));
             } catch (Exception e) {
-                System.err.println("Ligne " + (i + 1) + " ignorée (" + e.getMessage() + ")");
+                lignesIgnorees.add("Ligne " + (i + 1) + " ignorée (" + e.getMessage() + ")");
             }
         }
 
@@ -114,6 +118,11 @@ public class FichierTacheRepository implements TacheRepository {
             texte.append(versLigne(tache)).append('\n');
         }
         return texte.toString();
+    }
+
+    /** Les lignes ignorées lors du dernier chargement, avec leur raison (liste vide si aucune). */
+    public List<String> lignesIgnorees() {
+        return List.copyOf(lignesIgnorees);
     }
 
     public static Path creerDossier(Path dossier) throws IOException{
