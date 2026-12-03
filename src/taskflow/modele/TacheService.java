@@ -136,30 +136,4 @@ public class TacheService {
         }
     }
 
-
-    public static Path creerDossier(Path dossier) throws IOException{
-        return Files.createDirectories(dossier);
-    }
-
-    public void creerFichierVide(File sauvegarde){
-        try{
-
-            sauvegarde.createNewFile();
-
-            System.out.println("Aucun fichier de sauvegarde trouve, un nouveau a ete cree");
-
-        }catch(IOException IO){
-
-            System.out.println("Une erreur s'est produite");
-
-        }
-    }
-
-    public boolean estIllisible(File fichier){
-        if(fichier.canRead()){
-            return false;
-        }
-        else{return true;}
-    }
-
 }

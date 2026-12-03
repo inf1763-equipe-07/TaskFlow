@@ -41,7 +41,7 @@ public class Main {
     public static void main(String[] args) {
 
         Path chemin =cheminDesDonnees(args);
-        TacheRepository repository = new FichierTacheRepository(chemin);
+        FichierTacheRepository repository = new FichierTacheRepository(chemin);
         TacheService service = new TacheService(repository);
         Console console = new Console();
         File sauvegarde = chemin.toFile();
@@ -58,7 +58,7 @@ public class Main {
             if (dossier !=null && !dossier.exists()){
                 try{                
 
-                    TacheService.creerDossier(dossier.toPath());
+                    FichierTacheRepository.creerDossier(dossier.toPath());
 
                 }catch(IOException e){
 
@@ -71,9 +71,9 @@ public class Main {
 
             if(!sauvegarde.exists()){
                 
-                service.creerFichierVide(sauvegarde);
+                repository.creerFichierVide(sauvegarde);
                 
-            }else if(service.estIllisible(sauvegarde)){
+            }else if(repository.estIllisible(sauvegarde)){
                 System.err.println("Erreur: Le fichier de données est illisible. Démarrage interrompu");
                 System.exit(1);                                
 
