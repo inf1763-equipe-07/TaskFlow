@@ -87,6 +87,8 @@ disponibles au lancement du mini-projet, le 25 novembre 2026.
 | Apache POI | 6.0.0 | Version majeure stable du 22 octobre 2026. Elle introduit des changements potentiellement incompatibles avec la branche 5.x et nécessite Java 17 au minimum. Notre JDK 21 satisfait cette exigence. |
 | Log4j | 2.26.1 | Version corrective stable publiée en juin 2026, intégrant des corrections de la version 2.26.0. Le BOM garantit l'alignement de ses composants. |
 
+Maven Central affiche 3.0.0-beta2 comme version la plus récente de log4j-to-slf4j. Cependant, le suffixe beta indique une préversion. Nous retenons donc 2.26.1, dernière version stable au lancement du mini-projet, conformément à la section 5.4 de l'énoncé.
+
 Les versions sont fixées explicitement dans le pom.xml pour garantir
 la reproductibilité de la construction et éviter les mises à jour
 automatiques potentiellement incompatibles.
