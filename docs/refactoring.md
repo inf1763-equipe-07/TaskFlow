@@ -333,7 +333,7 @@ Aucune sortie de référence modifiée. Aucun changement de comportement.
 
 - Issue : #119
 - Branche : refactor/R9-extraire-demarrage
-- Pull Request : à compléter
+- Pull Request : [#121](https://github.com/inf1763-equipe-07/TaskFlow/pull/121)
 
 #### Avant
 
