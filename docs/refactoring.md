@@ -11,6 +11,7 @@ Version de référence : v1.0.0 (1e12c17)
 | R3 |  |  |  |  |
 | R4 |  |  |  |  |
 | R5 | Noms mystérieux (Mysterious Name) | src/taskflow/modele/TacheService.java — newDir (l. 201-203), newFichier (l. 205-217), isCorrupt (l. 219-224), chargement (l. 190-198) ; appels dans Main.java, l. 68, 81, 83, 89 | Les noms mélangent anglais et français ; isCorrupt teste seulement le droit de lecture, pas le contenu ; charger et chargement se confondent. | Rename |
+| R8 | Responsabilités mêlées, couplage fort (affichage et lecture du fichier dans le modèle) | src/taskflow/modele/TacheService.java — charger (l. 160-188), chargement (l. 190-198), newDir, newFichier, isCorrupt (l. 201-224), System.out/err l. 170, 184, 194, 196, 210, 214 ; squelette FichierTacheRepository.charger (l. 62-64) | Le modèle dépend de java.io, java.nio et de la console : impossible de changer le format du fichier ou un message sans toucher aux règles des tâches. La lecture et l'écriture du fichier sont dans deux classes différentes. | Move Function |
 | R6 |  |  |  |  |
 | R7 |  |  |  |  |
 
@@ -193,5 +194,84 @@ Après chaque pas : compilation avec Java 21, puis les 6 scénarios de `verifica
 - demarrage-04-dossier-absent
 - demarrage-05-fichier-illisible
 - persistance-01-sauvegarde
+
+Aucune sortie de référence modifiée. Aucun changement de comportement.
+
+### R8 — Déplacement de la lecture du fichier vers la persistance
+
+- Issue : #94
+- Branche : refactor/R8-deplacer-lecture-fichier
+- Pull Request : à compléter
+
+#### Avant
+
+`TacheService` (paquet `modele`) lisait et analysait le fichier, créait le fichier et son dossier, et écrivait sur la console. `FichierTacheRepository.charger()` était un squelette inutilisé :
+
+```java
+// TacheService
+public static List<Tache> charger(Path sauvegarde) throws IOException {
+    List<String> lignes = Files.readAllLines(sauvegarde, StandardCharsets.UTF_8);
+    …
+}
+
+public void chargerDepuis(Path sauvegarde) {
+    try {
+        remplacer(charger(sauvegarde));
+    } catch (NoSuchFileException e) {
+        System.out.println("Le fichier n'existe pas");
+    } …
+}
+
+public void creerFichierVide(File sauvegarde) {
+    try {
+        sauvegarde.createNewFile();
+        System.out.println("Aucun fichier de sauvegarde trouve, un nouveau a ete cree");
+    } …
+}
+
+// FichierTacheRepository
+public List<Tache> charger(Path chemin) throws IOException {
+    return List.of();
+}
+```
+
+#### Après
+
+La lecture et l'écriture du fichier sont dans `FichierTacheRepository`. `TacheService` ne garde que les règles sur les tâches et passe par le repository. Les messages console remontent dans `Main` (R9 les déplacera dans une vue) :
+
+```java
+// TacheService : plus aucun import java.io (sauf IOException) ni java.nio.file.Files
+public void chargerDepuis(Path sauvegarde) throws IOException {
+    remplacer(repository.charger(sauvegarde));
+}
+
+// FichierTacheRepository
+@Override
+public List<Tache> charger(Path sauvegarde) throws IOException { … }   // code déplacé tel quel
+public static Path creerDossier(Path dossier) throws IOException { … }
+public void creerFichierVide(File sauvegarde) throws IOException { … }
+public boolean estIllisible(File fichier) { … }
+```
+
+#### Ce que ça facilite
+
+- Le format du fichier n'est plus défini que dans `FichierTacheRepository` : lecture et écriture côte à côte. R6 peut maintenant le décrire par des constantes partagées.
+- `TacheService` (modèle) n'affiche plus rien et ne touche plus au système de fichiers : on peut le tester ou le réutiliser sans fichier ni console.
+- La journalisation (volet C) des erreurs de lecture se placera dans la persistance, et celle des messages utilisateur dans le contrôleur de démarrage (R9).
+
+#### Refactoring par petits pas
+
+| Commit | Transformation | `rejouer.sh` |
+|---|---|---|
+| cb21c8c | Déplacer `charger` et `parserLigne` dans `FichierTacheRepository.charger()`, à la place du squelette | 6 OK, 0 KO |
+| 6bcd99b | Déplacer `creerDossier`, `creerFichierVide` et `estIllisible` dans `FichierTacheRepository` | 6 OK, 0 KO |
+| 40910c7 | Remonter dans `Main` les messages console et les `try/catch` qui les affichent | 6 OK, 0 KO |
+| da56d03 | Retirer les imports devenus inutiles dans `TacheService` et `TacheRepository` | 6 OK, 0 KO |
+
+#### Vérification de non-régression
+
+Après chaque pas : compilation avec Java 21, puis `verification/rejouer.sh` : **6 OK, 0 KO**. `stdout`, `stderr`, code de sortie et fichier de données final identiques aux références de `v1.0.0`. Les messages sont restés identiques au caractère près et sur le même flux.
+
+Limite : les messages « Le fichier n'existe pas », « Erreur de lecture » et « Une erreur s'est produite » ne sont produits par aucun scénario (ils demandent une erreur d'entrée-sortie au moment précis de la lecture ou de la création). Leur conservation se vérifie à la lecture du diff : même texte, même flux, même condition.
 
 Aucune sortie de référence modifiée. Aucun changement de comportement.
