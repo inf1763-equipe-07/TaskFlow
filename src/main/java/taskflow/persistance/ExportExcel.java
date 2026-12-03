@@ -37,12 +37,10 @@ public class ExportExcel {
             CellStyle styleEntete = classeur.createCellStyle();
             styleEntete.setFont(gras);
 
-            // Style de date pour la colonne échéance
             CellStyle styleDate = classeur.createCellStyle();
             styleDate.setDataFormat(
                 classeur.getCreationHelper().createDataFormat().getFormat("yyyy-mm-dd"));
 
-            // En-tête
             Row entete = feuille.createRow(0);
             for (int i = 0; i < TITRES.length; i++) {
                 Cell c = entete.createCell(i);
@@ -50,17 +48,16 @@ public class ExportExcel {
                 c.setCellStyle(styleEntete);
             }
 
-            // Données
             int ligne = 1;
             for (Tache t : taches) {
                 Row row = feuille.createRow(ligne++);
                 row.createCell(0).setCellValue(t.id());
                 row.createCell(1).setCellValue(t.titre());
-                row.createCell(2).setCellValue(t.priorite().name());
+                row.createCell(2).setCellValue(t.priorite().libelle());
                 Cell c = row.createCell(3);
                 c.setCellValue(t.echeance());
                 c.setCellStyle(styleDate);
-                row.createCell(4).setCellValue(t.statut().name());
+                row.createCell(4).setCellValue(t.statut().libelle());
             }
 
             for (int i = 0; i < TITRES.length; i++) {
