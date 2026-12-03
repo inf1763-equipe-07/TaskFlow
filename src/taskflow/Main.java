@@ -1,5 +1,6 @@
 package taskflow;
 
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -37,7 +38,7 @@ public class Main {
     public static void main(String[] args) {
 
         Path chemin =cheminDesDonnees(args);
-        TacheRepository repository = new FichierTacheRepository(chemin);
+        FichierTacheRepository repository = new FichierTacheRepository(chemin);
         TacheService service = new TacheService(repository);
         Console console = new Console();
         File sauvegarde = chemin.toFile();
@@ -54,7 +55,7 @@ public class Main {
             if (dossier !=null && !dossier.exists()){
                 try{                
 
-                    TacheService.creerDossier(dossier.toPath());
+                    FichierTacheRepository.creerDossier(dossier.toPath());
 
                 }catch(IOException e){
 
@@ -67,15 +68,26 @@ public class Main {
 
             if(!sauvegarde.exists()){
                 
-                service.creerFichierVide(sauvegarde);
+                try {
+                    repository.creerFichierVide(sauvegarde);
+                    System.out.println("Aucun fichier de sauvegarde trouve, un nouveau a ete cree");
+                } catch (IOException e) {
+                    System.out.println("Une erreur s'est produite");
+                }
                 
-            }else if(service.estIllisible(sauvegarde)){
+            }else if(repository.estIllisible(sauvegarde)){
                 System.err.println("Erreur: Le fichier de données est illisible. Démarrage interrompu");
                 System.exit(1);                                
 
             }else{
 
-                 service.chargerDepuis(sauvegarde.toPath());
+                try {
+                    service.chargerDepuis(sauvegarde.toPath());
+                } catch (NoSuchFileException e) {
+                    System.out.println("Le fichier n'existe pas");
+                } catch (IOException e) {
+                    System.out.println("Erreur de lecture : " + e.getMessage());
+                }
                                                       
             }
                 

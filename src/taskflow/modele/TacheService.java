@@ -1,20 +1,13 @@
 
 package taskflow.modele;
 
-import java.io.File;
-import java.io.FileNotFoundException;
 import java.io.IOException;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
-import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.NoSuchFileException;
-import java.nio.file.Path;
-import java.time.LocalDate;
-
-import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
 
 public class TacheService {
 
@@ -41,10 +34,14 @@ public class TacheService {
     }
 
 
-/**
- * @param nouvelles liste des tâches qui remplacera la liste actuelle
- * @throws NullPointerException si la liste ou l'une de ses tâches est null
- */
+    /**
+     * Remplace toutes les tâches et recalcule le prochain identifiant (plus grand + 1).
+     * La liste est copiée avant de vider les tâches actuelles : si elle est invalide,
+     * rien n'est perdu. Sert au chargement et au mode --demo.
+     *
+     * @param nouvelles liste des tâches qui remplacera la liste actuelle
+     * @throws NullPointerException si la liste ou l'une de ses tâches est null
+     */
     public void remplacer(List<Tache> nouvelles) {
         List<Tache> copie = List.copyOf(nouvelles);
 
@@ -126,83 +123,8 @@ public class TacheService {
         repository.sauvegarder(lister());
     }
 
-    public static List<Tache> charger(Path sauvegarde) throws IOException {
-        List<String> lignes = Files.readAllLines(sauvegarde, StandardCharsets.UTF_8);
-        List<Tache> resultat = new ArrayList<>();
-
-        for (int i = 0; i < lignes.size(); i++) {
-            String ligne = lignes.get(i).trim();
-            if (ligne.isEmpty()) continue;
-
-            String[] champs = ligne.split(";", 5);
-            if (champs.length < 5) {
-                System.err.println("Ligne " + (i + 1) + " ignorée");
-                continue;
-            }
-
-            try {
-                resultat.add(parserLigne(champs));
-            } catch (Exception e) {
-                System.err.println("Ligne " + (i + 1) + " ignorée (" + e.getMessage() + ")");
-            }
-        }
-
-        return resultat;
-    }
-
-    /**
-     * Convertit les champs d'une ligne du fichier en objet Tache.
-     */
-    private static Tache parserLigne(String[] champs)
-            throws SaisieInvalideException {
-
-        int id = Integer.parseInt(champs[0].trim());
-        Priorite priorite = Priorite.valueOf(champs[1].trim().toUpperCase());
-
-        LocalDate echeance = champs[2].trim().isEmpty()
-                ? null
-                : LocalDate.parse(champs[2].trim());
-
-        Statut statut = Statut.valueOf(champs[3].trim().toUpperCase());
-        String titre = champs[4].trim();
-
-        return new Tache(id, titre, priorite, echeance, statut);
-    }
-
-    public void chargerDepuis(Path sauvegarde) {
-        try {
-            remplacer(charger(sauvegarde));
-        } catch (NoSuchFileException e) {
-            System.out.println("Le fichier n'existe pas");
-        } catch (IOException e) {
-            System.out.println("Erreur de lecture : " + e.getMessage());
-        }
-    }
-
-
-    public static Path creerDossier(Path dossier) throws IOException{
-        return Files.createDirectories(dossier);
-    }
-
-    public void creerFichierVide(File sauvegarde){
-        try{
-
-            sauvegarde.createNewFile();
-
-            System.out.println("Aucun fichier de sauvegarde trouve, un nouveau a ete cree");
-
-        }catch(IOException IO){
-
-            System.out.println("Une erreur s'est produite");
-
-        }
-    }
-
-    public boolean estIllisible(File fichier){
-        if(fichier.canRead()){
-            return false;
-        }
-        else{return true;}
+    public void chargerDepuis(Path sauvegarde) throws IOException {
+        remplacer(repository.charger(sauvegarde));
     }
 
 }
