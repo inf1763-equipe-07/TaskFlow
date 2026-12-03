@@ -39,7 +39,7 @@ import taskflow.controleur.ExportControleur;
 public class Main {
 
     public static void main(String[] args) {
-        // Les objets partagés
+
         Path chemin =cheminDesDonnees(args);
         TacheRepository repository = new FichierTacheRepository(chemin);
         TacheService service = new TacheService(repository);
@@ -58,7 +58,7 @@ public class Main {
             if (dossier !=null && !dossier.exists()){
                 try{                
 
-                    TacheService.newDir(dossier.toPath());
+                    TacheService.creerDossier(dossier.toPath());
 
                 }catch(IOException e){
 
@@ -70,16 +70,16 @@ public class Main {
             
 
             if(!sauvegarde.exists()){
-               
-                service.newFichier(sauvegarde);
                 
-            }else if(service.isCorrupt(sauvegarde)){
+                service.creerFichierVide(sauvegarde);
+                
+            }else if(service.estIllisible(sauvegarde)){
                 System.err.println("Erreur: Le fichier de données est illisible. Démarrage interrompu");
                 System.exit(1);                                
 
             }else{
 
-                 service.chargement(sauvegarde.toPath());
+                 service.chargerDepuis(sauvegarde.toPath());
                                                       
             }
                 
