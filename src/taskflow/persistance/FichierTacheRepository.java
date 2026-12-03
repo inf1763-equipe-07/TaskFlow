@@ -1,9 +1,16 @@
 package taskflow.persistance;
 
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
+import taskflow.modele.Priorite;
+import taskflow.modele.SaisieInvalideException;
+import taskflow.modele.Statut;
 import taskflow.modele.Tache;
 import taskflow.modele.TacheRepository;
 
@@ -50,8 +57,48 @@ public class FichierTacheRepository implements TacheRepository {
                 tache.statut().name(), tache.titre());
     }
    
-    public List<Tache> charger(Path chemin) throws IOException {
-        return List.of();
+    @Override
+    public List<Tache> charger(Path sauvegarde) throws IOException {
+        List<String> lignes = Files.readAllLines(sauvegarde, StandardCharsets.UTF_8);
+        List<Tache> resultat = new ArrayList<>();
+
+        for (int i = 0; i < lignes.size(); i++) {
+            String ligne = lignes.get(i).trim();
+            if (ligne.isEmpty()) continue;
+
+            String[] champs = ligne.split(";", 5);
+            if (champs.length < 5) {
+                System.err.println("Ligne " + (i + 1) + " ignorée");
+                continue;
+            }
+
+            try {
+                resultat.add(parserLigne(champs));
+            } catch (Exception e) {
+                System.err.println("Ligne " + (i + 1) + " ignorée (" + e.getMessage() + ")");
+            }
+        }
+
+        return resultat;
+    }
+
+    /**
+     * Convertit les champs d'une ligne du fichier en objet Tache.
+     */
+    private static Tache parserLigne(String[] champs)
+            throws SaisieInvalideException {
+
+        int id = Integer.parseInt(champs[0].trim());
+        Priorite priorite = Priorite.valueOf(champs[1].trim().toUpperCase());
+
+        LocalDate echeance = champs[2].trim().isEmpty()
+                ? null
+                : LocalDate.parse(champs[2].trim());
+
+        Statut statut = Statut.valueOf(champs[3].trim().toUpperCase());
+        String titre = champs[4].trim();
+
+        return new Tache(id, titre, priorite, echeance, statut);
     }
     
     private static String serialiserTaches(List<Tache> taches) {
