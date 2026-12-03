@@ -59,6 +59,7 @@ public class DemarrageControleur {
         } else {
             try {
                 service.chargerDepuis(sauvegarde.toPath());
+                vue.afficherLignesIgnorees(repository.lignesIgnorees());
             } catch (NoSuchFileException e) {
                 vue.afficherFichierInexistant();
             } catch (IOException e) {
