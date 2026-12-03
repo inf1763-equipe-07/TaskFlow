@@ -1,5 +1,6 @@
 package taskflow;
 
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
@@ -67,7 +68,12 @@ public class Main {
 
             if(!sauvegarde.exists()){
                 
-                repository.creerFichierVide(sauvegarde);
+                try {
+                    repository.creerFichierVide(sauvegarde);
+                    System.out.println("Aucun fichier de sauvegarde trouve, un nouveau a ete cree");
+                } catch (IOException e) {
+                    System.out.println("Une erreur s'est produite");
+                }
                 
             }else if(repository.estIllisible(sauvegarde)){
                 System.err.println("Erreur: Le fichier de données est illisible. Démarrage interrompu");
@@ -75,7 +81,13 @@ public class Main {
 
             }else{
 
-                 service.chargerDepuis(sauvegarde.toPath());
+                try {
+                    service.chargerDepuis(sauvegarde.toPath());
+                } catch (NoSuchFileException e) {
+                    System.out.println("Le fichier n'existe pas");
+                } catch (IOException e) {
+                    System.out.println("Erreur de lecture : " + e.getMessage());
+                }
                                                       
             }
                 

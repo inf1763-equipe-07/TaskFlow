@@ -126,14 +126,8 @@ public class TacheService {
         repository.sauvegarder(lister());
     }
 
-    public void chargerDepuis(Path sauvegarde) {
-        try {
-            remplacer(repository.charger(sauvegarde));
-        } catch (NoSuchFileException e) {
-            System.out.println("Le fichier n'existe pas");
-        } catch (IOException e) {
-            System.out.println("Erreur de lecture : " + e.getMessage());
-        }
+    public void chargerDepuis(Path sauvegarde) throws IOException {
+        remplacer(repository.charger(sauvegarde));
     }
 
 }
