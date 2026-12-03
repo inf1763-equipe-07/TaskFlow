@@ -114,18 +114,8 @@ public class FichierTacheRepository implements TacheRepository {
         return Files.createDirectories(dossier);
     }
 
-    public void creerFichierVide(File sauvegarde){
-        try{
-
-            sauvegarde.createNewFile();
-
-            System.out.println("Aucun fichier de sauvegarde trouve, un nouveau a ete cree");
-
-        }catch(IOException IO){
-
-            System.out.println("Une erreur s'est produite");
-
-        }
+    public void creerFichierVide(File sauvegarde) throws IOException {
+        sauvegarde.createNewFile();
     }
 
     public boolean estIllisible(File fichier){
