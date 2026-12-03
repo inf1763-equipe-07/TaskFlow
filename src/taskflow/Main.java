@@ -23,6 +23,7 @@ import taskflow.modele.TacheService;
 import taskflow.persistance.FichierTacheRepository;
 import taskflow.vue.AfficherVue;
 import taskflow.vue.Console;
+import taskflow.vue.DemarrageVue;
 import taskflow.vue.TerminerVue;
 import taskflow.controleur.AjoutControleur;
 import taskflow.vue.AjoutVue;
@@ -41,6 +42,7 @@ public class Main {
         FichierTacheRepository repository = new FichierTacheRepository(chemin);
         TacheService service = new TacheService(repository);
         Console console = new Console();
+        DemarrageVue demarrageVue = new DemarrageVue(console);
         File sauvegarde = chemin.toFile();
         File dossier = sauvegarde.getParentFile();
 
@@ -59,7 +61,7 @@ public class Main {
 
                 }catch(IOException e){
 
-                    System.err.println("Une erreur est survenue lors de la creation du dossier");
+                    demarrageVue.afficherErreurCreationDossier();
 
                     return;
                 }
@@ -70,13 +72,13 @@ public class Main {
                 
                 try {
                     repository.creerFichierVide(sauvegarde);
-                    System.out.println("Aucun fichier de sauvegarde trouve, un nouveau a ete cree");
+                    demarrageVue.afficherFichierCree();
                 } catch (IOException e) {
-                    System.out.println("Une erreur s'est produite");
+                    demarrageVue.afficherErreurCreationFichier();
                 }
                 
             }else if(repository.estIllisible(sauvegarde)){
-                System.err.println("Erreur: Le fichier de données est illisible. Démarrage interrompu");
+                demarrageVue.afficherFichierIllisible();
                 System.exit(1);                                
 
             }else{
@@ -84,9 +86,9 @@ public class Main {
                 try {
                     service.chargerDepuis(sauvegarde.toPath());
                 } catch (NoSuchFileException e) {
-                    System.out.println("Le fichier n'existe pas");
+                    demarrageVue.afficherFichierInexistant();
                 } catch (IOException e) {
-                    System.out.println("Erreur de lecture : " + e.getMessage());
+                    demarrageVue.afficherErreurLecture(e.getMessage());
                 }
                                                       
             }
