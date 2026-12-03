@@ -6,6 +6,7 @@ TASKFLOW — Gestion des tâches
 4. Modifier la priorité d'une tâche
 5. Gérer une échéance
 6. Sauvegarder les tâches
+7. Exporter en .xlsx
 0. Quitter
 
 Votre choix : 
@@ -22,6 +23,7 @@ Votre action :
 4. Modifier la priorité d'une tâche
 5. Gérer une échéance
 6. Sauvegarder les tâches
+7. Exporter en .xlsx
 0. Quitter
 
 Votre choix : 
@@ -46,6 +48,7 @@ Statut : À faire
 4. Modifier la priorité d'une tâche
 5. Gérer une échéance
 6. Sauvegarder les tâches
+7. Exporter en .xlsx
 0. Quitter
 
 Votre choix : Tâches sauvegardées avec succès.
@@ -56,6 +59,7 @@ Votre choix : Tâches sauvegardées avec succès.
 4. Modifier la priorité d'une tâche
 5. Gérer une échéance
 6. Sauvegarder les tâches
+7. Exporter en .xlsx
 0. Quitter
 
 Votre choix : 
