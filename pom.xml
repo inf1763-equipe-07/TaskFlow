@@ -113,7 +113,7 @@
         </plugins>
 
         <!-- Préconfiguration du JAR autonome -->
-        <!-- Activation, validation et finalisation : Ahmed -->
+        <!-- Activation, validation et finalisation :  Ahmed -->
         <pluginManagement>
             <plugins>
                 <plugin>
