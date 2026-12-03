@@ -1,6 +1,6 @@
 # TaskFlow
 
-Application Java en console pour gérer une liste de tâches. Projet de l'équipe 07, cours INF1763 (UQO), automne 2026, mini-projet 1.
+Application Java en console pour gérer une liste de tâches. Projet de l'équipe 07, cours INF1763 (UQO), automne 2026, mini-projets 1 et 2 (version 1.1.0).
 
 ## Équipe
 
@@ -23,11 +23,15 @@ Application Java en console pour gérer une liste de tâches. Projet de l'équip
 - attribuer, modifier ou retirer l'échéance d'une tâche existante ;
 - sauvegarder les tâches dans un fichier ;
 - signaler un échec de sauvegarde, sans jamais annoncer une fausse réussite ;
-- recharger les tâches au démarrage.
+- recharger les tâches au démarrage ;
+- exporter les tâches dans un classeur Excel (en cours d'intégration, voir Export Excel) ;
+- tenir un journal de ce que fait l'application (en cours d'intégration, voir Journalisation).
 
 ## Prérequis
 
 JDK 21. Le JDK fournit `javac`, qui compile le code, et `java`, qui lance le programme. On vérifie leur version dans un terminal avec `java -version` et `javac -version` : les deux doivent indiquer 21.
+
+Maven n'a pas besoin d'être installé : le dépôt contient le Maven Wrapper (`mvnw`, `mvnw.cmd` et le dossier `.mvn/`). Au premier lancement, il télécharge Maven 3.9.16 depuis Maven Central, ce qui demande une connexion Internet.
 
 ## Compiler et lancer
 
@@ -47,6 +51,16 @@ javac -encoding UTF-8 -d out (Get-ChildItem -Path src -Recurse -Filter *.java).F
 java -cp out taskflow.Main
 ```
 
+Avec Maven, depuis la racine du dépôt (`.\mvnw.cmd` sous PowerShell) :
+
+```
+./mvnw clean package
+```
+
+Les fichiers produits vont dans `target/`, que Git ignore.
+
+> **À confirmer avant publication :** le JAR exécutable n'est pas encore activé ; le plugin Shade est seulement préconfiguré dans `pom.xml`. Une fois activé, on lancera TaskFlow avec `java -jar target/<nom du JAR>.jar`. D'après la configuration actuelle, le nom attendu est `taskflow-1.1.0-SNAPSHOT-all.jar`, à vérifier après construction.
+
 Deux options peuvent s'ajouter au lancement, seules ou ensemble :
 
 - `--demo` démarre avec deux tâches de test, les mêmes que dans `donnees-test/exemple.txt`, sans lire le fichier de données ;
@@ -57,6 +71,12 @@ Remarques :
 - Le menu s'affiche : on choisit une entrée par son numéro, et `0` quitte. Pendant un ajout, `0` annule la saisie.
 - Le programme lit et écrit en UTF-8. Le terminal doit être en UTF-8 pour que les accents s'affichent bien ; sous Windows, on l'y met avec `chcp 65001` avant de lancer.
 - Le dossier `out/` contient les fichiers compilés. Git l'ignore, on peut le supprimer à tout moment.
+
+## Installer la version 1.1.0
+
+La version 1.1.0 se télécharge depuis la [Release v1.1.0](https://github.com/inf1763-equipe-07/TaskFlow/releases/tag/v1.1.0), sous la forme d'un seul fichier JAR qui contient ses bibliothèques. Il suffit de Java 21 : on lance le JAR avec `java -jar <nom du JAR>.jar`, depuis le dossier où l'on veut garder le fichier de données (voir Fichier de données).
+
+> **À confirmer avant publication :** la Release v1.1.0 n'est pas encore publiée. Le lien, le nom du JAR et le lancement avec seulement Java restent à vérifier sur le JAR téléchargé.
 
 ## Exemple d'utilisation
 
@@ -123,6 +143,16 @@ Exemple :
 
 Un fichier d'exemple, avec des données fictives, est fourni dans [`donnees-test/exemple.txt`](donnees-test/exemple.txt).
 
+Le chemin `Sauvegarde.txt` est relatif au dossier depuis lequel on lance `java`, et non à l'emplacement du JAR. Pour retrouver toujours les mêmes tâches, on lance TaskFlow depuis le même dossier ou on donne le chemin du fichier en argument :
+
+- `java -jar target/<nom du JAR>.jar`, lancé depuis la racine du dépôt, utilise `Sauvegarde.txt` à la racine ;
+- lancé depuis `target/`, il utilise `target/Sauvegarde.txt`, que `./mvnw clean` supprime : on évite donc de lancer TaskFlow depuis `target/` ;
+- `java -jar <nom du JAR>.jar /chemin/vers/Sauvegarde.txt` utilise toujours ce fichier, quel que soit le dossier de lancement.
+
+Les fichiers créés par la version 1.0.0 sont relus et réécrits sans perte, sous Windows comme sous Linux : voir les scénarios `compatibilite-01-aller-retour` et `compatibilite-02-fichier-vide` dans `verification/`, leurs résultats dans [`docs/verification.md`](docs/verification.md) et la [revue de la PR #122](https://github.com/inf1763-equipe-07/TaskFlow/pull/122).
+
+> **À confirmer avant publication :** l'emplacement de `Sauvegarde.txt` (dossier courant, ou chemin donné en argument) a été vérifié avec `java -cp` et `verification/rejouer.sh`, qui lance TaskFlow depuis un autre dossier que la racine, sous Windows et sous Linux (revue de la PR #122). Il reste à confirmer avec le JAR exécutable.
+
 ## Sauvegarde et rechargement
 
 - La sauvegarde se fait sur commande, avec l'entrée 6 « Sauvegarder les tâches ». Rien n'est sauvegardé automatiquement, ni à la fermeture.
@@ -147,6 +177,33 @@ Au démarrage normal, sans `--demo`, le programme lit le fichier de données :
 
 En mode `--demo`, le fichier n'est pas lu : une sauvegarde remplace alors son contenu par les tâches en mémoire.
 
+## Export Excel
+
+> **À confirmer avant publication :** l'export est en cours d'intégration (PR #106 et #104, non fusionnées). Cette section décrit le comportement de la PR #104, qui complète #106 avec la cellule vide et le message d'échec ; elle doit être revérifiée après la fusion. Dans ces PR, l'échec d'un export n'est pas encore journalisé.
+
+L'entrée « Exporter en .xlsx » du menu écrit les tâches dans un classeur Excel :
+
+- le programme demande une confirmation, puis le nom du fichier ; l'extension `.xlsx` est ajoutée et les caractères interdits dans un nom de fichier (`\ / : * ? " < > |`) sont retirés ;
+- sans nom (Entrée), le fichier s'appelle `taches_AAAA-MM-JJ_HH-mm-ss.xlsx`, avec la date et l'heure de l'export ;
+- le classeur est écrit dans le dossier `export/` du dossier de lancement, créé au besoin ;
+- la feuille « Tâches » contient une ligne d'en-tête (ID, Titre, Priorité, Échéance, Statut), puis une ligne par tâche ; la priorité et le statut utilisent les noms internes (`ELEVEE`, `A_FAIRE`…) et une tâche sans échéance laisse la cellule vide ;
+- avec une liste vide, le programme affiche « Aucune tâche à exporter. » et ne crée aucun fichier ;
+- si l'export réussit, il affiche « Exporté vers » suivi du chemin complet du fichier ;
+- si l'export échoue, par exemple parce que le fichier est déjà ouvert dans Excel sous Windows, il affiche « Exportation impossible : » suivi de la raison, sans message de réussite.
+
+## Journalisation
+
+> **À confirmer avant publication :** la journalisation est en cours d'intégration (PR #107, non fusionnée). Cette section décrit la configuration prévue dans cette PR et les exigences de l'énoncé. Dans la version actuelle de la PR, le journal s'affiche aussi dans la console et certains messages destinés à l'utilisateur ne sont plus affichés : à corriger avant publication.
+
+TaskFlow tient un journal pour comprendre un problème après coup :
+
+- il est écrit dans `logs/taskflow.log`, dans le dossier de lancement ; Git ignore le dossier `logs/` ;
+- chaque jour, le journal de la veille est renommé `logs/taskflow-AAAA-MM-JJ.log` ; les 30 derniers jours sont conservés ;
+- chaque ligne, en UTF-8, donne la date et l'heure, le fil d'exécution, le niveau, la classe et le message, par exemple `2026-12-03 10:15:02.418 [main] INFO  taskflow.modele.TacheService - …` ;
+- `INFO` signale le démarrage, l'arrêt, les tâches chargées, les sauvegardes et les exports réussis ; `WARN`, une saisie refusée, un identifiant inconnu ou une tâche déjà terminée ; `ERROR`, un fichier illisible ou mal formé et l'échec d'une sauvegarde ou d'un export ;
+- le journal contient les identifiants des tâches, jamais leur contenu complet ni de donnée personnelle ;
+- le journal ne s'affiche pas dans la console : les messages destinés à l'utilisateur restent les mêmes.
+
 ## Architecture
 
 Le code est dans `src/taskflow`, réparti en quatre paquets :
@@ -154,9 +211,9 @@ Le code est dans `src/taskflow`, réparti en quatre paquets :
 - `modele` : les tâches et leurs règles (titre, priorité, échéance, identifiants) ;
 - `vue` : l'affichage et la saisie dans la console ;
 - `controleur` : le menu et l'enchaînement des actions ;
-- `persistance` : l'écriture du fichier de données.
+- `persistance` : la lecture et l'écriture du fichier de données.
 
-`Main` crée et relie les objets, puis lance le menu. Les règles détaillées sont dans [`CONTRIBUTING.md`](CONTRIBUTING.md).
+`Main` crée et relie les objets, fait préparer le fichier de données par `DemarrageControleur`, puis lance le menu. Les règles détaillées sont dans [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
 ## Limites connues
 
