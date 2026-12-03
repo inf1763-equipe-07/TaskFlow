@@ -1,4 +1,0 @@
-1;ELEVEE;2026-12-15;A_FAIRE;Préparer la réunion d'équipe
-2;NORMALE;;A_FAIRE;Réviser le budget; version finale
-3;BASSE;2026-11-30;TERMINEE;Archiver les anciens dossiers
-4;NORMALE;;TERMINEE;Écrire le compte rendu
