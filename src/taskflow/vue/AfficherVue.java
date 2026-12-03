@@ -10,7 +10,6 @@ public class AfficherVue extends VueTache {
         super(console);
     }
 
-    /** Affiche chaque tâche avec tous ses champs, ou un message si la liste est vide. */
     public void afficherListe(List<Tache> taches) {
         afficherTitre("Liste des tâches");
 

@@ -101,6 +101,37 @@ Aucun changement de comportement observé.
 Les références sont provisoirement conservées localement,
 en attendant leur intégration au filet de sécurité collectif.
 
+### R2 — Commentaires inutiles
+
+- Issue : #91
+- Branche : refactor/R2-commentaires
+- Pull Request : [#96](https://github.com/inf1763-equipe-07/TaskFlow/pull/96)
+
+#### Bénéfices
+
+- Clarté du code
+- Moins de lignes = fichiers plus petits et optimisés
+
+
+#### Vérification de non-régression
+
+Les huit scénarios suivants ont été rejoués après
+chaque transformation :
+
+- 01-affichage.txt
+- 02-ajout-valide.txt
+- 03-erreurs.txt
+- 04-modification.txt
+- 05-echeance.txt
+- 06-sauvegarde.txt
+- 07-rechargement.txt
+- 08-annulation.txt
+
+Compilation réussie avec Java 21.
+Aucune différence détectée par diff dans les sorties console.
+Aucune sortie de référence modifiée.
+
+Aucun changement de comportement observé.
 ### R5 — Renommage des méthodes du chargement
 
 - Issue : #110

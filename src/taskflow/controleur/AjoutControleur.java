@@ -16,22 +16,19 @@ public class AjoutControleur {
     }
 
     public void ajouter() {
-
-        // 1. Saisie et validation du titre
+        
         String titre = demanderTitreValide();
 
         if (titre == null) {
             return;
         }
 
-        // 2. Saisie et validation de la priorité (US-02)
         String prioriteSaisie = demanderPrioriteValidee();
 
         if (prioriteSaisie == null) {
             return;
         }
 
-        // 3. Validation de l'échéance et création
         saisirEcheanceEtCreer(titre, prioriteSaisie);
     }
 
@@ -52,7 +49,7 @@ public class AjoutControleur {
             }
         }
     }
-
+   
     private String demanderPrioriteValidee() {
         String prioriteSaisie = vue.demanderPriorite();
 
@@ -73,7 +70,6 @@ public class AjoutControleur {
 
     private void saisirEcheanceEtCreer(String titre, String prioriteSaisie) {
 
-        // 3. Saisie et validation de l'échéance (US-03)
         String echeanceSaisie = vue.demanderEcheance();
         java.time.LocalDate echeance;
 
@@ -90,8 +86,7 @@ public class AjoutControleur {
                 echeanceSaisie = vue.demanderEcheance();
             }
         }
-
-        // 4. Création uniquement après validation
+       
         try {
             Tache nouvelle = service.ajouter(titre, prioriteSaisie, echeance);
             vue.afficherSucces(nouvelle);
