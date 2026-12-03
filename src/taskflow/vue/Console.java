@@ -7,21 +7,12 @@ import java.util.NoSuchElementException;
 import java.util.OptionalInt;
 import java.util.Scanner;
 
-/**
- * La seule classe de l'application qui touche au clavier (System.in) et à l'écran (System.out).
- * Tout est lu et écrit en UTF-8, pour que les accents soient corrects.
- */
+
 public class Console {
 
     private final Scanner clavier = new Scanner(System.in, StandardCharsets.UTF_8);
     private final PrintStream ecran = new PrintStream(System.out, true, StandardCharsets.UTF_8);
 
-    /**
-     * Affiche l'invite puis lit une ligne.
-     * Si on appuie seulement sur Entrée, on obtient un texte vide.
-     * Lance une NoSuchElementException quand il n'y a plus rien à lire (par exemple Ctrl+D) :
-     * le menu l'attrape pour fermer proprement l'application.
-     */
     public String lire(String invite) {
         ecran.print(invite);
         ecran.flush(); // l'invite n'a pas de saut de ligne : on force son affichage avant la lecture
@@ -31,7 +22,6 @@ public class Console {
         return clavier.nextLine();
     }
 
-    /** Lit un nombre entier, ou rien du tout si ce que l'utilisateur a tapé n'en est pas un. */
     public OptionalInt lireEntier(String invite) {
         String texte = lire(invite).trim();
         try {
@@ -53,7 +43,6 @@ public class Console {
         afficher(message);
     }
 
-    /** Affiche un titre en majuscules, avec une ligne vide avant et après. */
     public void afficherTitre(String titre) {
         afficher("");
         afficher(titre.toUpperCase(Locale.ROOT));

@@ -1,8 +1,5 @@
 package taskflow.modele;
 
-/**
- * Les trois priorités possibles d'une tâche.
- */
 public enum Priorite {
     BASSE("Basse"),
     NORMALE("Normale"),
@@ -19,10 +16,6 @@ public enum Priorite {
         return libelle;
     }
 
-    /**
-     * Retrouve une priorité à partir d'un texte saisi.
-     * On accepte « Élevée » comme « elevee » ou « ELEVEE » : majuscules et accents ne comptent pas.
-     */
     public static Priorite depuisLibelle(String texte) throws SaisieInvalideException {
         if (texte != null) {
             String saisie = texte.trim();

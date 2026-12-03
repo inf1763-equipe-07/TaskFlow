@@ -1,6 +1,5 @@
 package taskflow.vue;
 
-/** La vue du domaine Sauvegarde : annonce la réussite ou l'échec d'une sauvegarde. */
 public class SauvegardeVue extends Vue {
 
     public SauvegardeVue(Console console) {
