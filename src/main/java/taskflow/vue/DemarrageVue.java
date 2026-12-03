@@ -1,7 +1,5 @@
 package taskflow.vue;
 
-import java.util.List;
-
 /** Les messages affichés au démarrage, pendant la préparation du fichier de données. */
 public class DemarrageVue extends Vue {
 
@@ -26,12 +24,6 @@ public class DemarrageVue extends Vue {
 
     public void afficherFichierIllisible() {
         console.afficherSurErreur("Erreur: Le fichier de données est illisible. Démarrage interrompu");
-    }
-
-    public void afficherLignesIgnorees(List<String> lignes) {
-        for (String ligne : lignes) {
-            console.afficherSurErreur(ligne);
-        }
     }
 
     public void afficherFichierInexistant() {

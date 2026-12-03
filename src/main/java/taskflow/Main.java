@@ -42,6 +42,8 @@ public class Main {
         TacheService service = new TacheService(repository);
         Console console = new Console();
         DemarrageVue demarrageVue = new DemarrageVue(console);
+        File sauvegarde = chemin.toFile();
+        File dossier = sauvegarde.getParentFile();
 
         console.afficher("TASKFLOW — Gestion des tâches");
 
@@ -53,12 +55,43 @@ public class Main {
             DemarrageControleur demarrage =
                     new DemarrageControleur(repository, service, demarrageVue, chemin.toFile());
 
-            DemarrageControleur.Resultat resultat = demarrage.demarrer();
-            if (resultat == DemarrageControleur.Resultat.ARRETER) {
-                return;
+            if (dossier !=null && !dossier.exists()){
+                try{                
+
+                    FichierTacheRepository.creerDossier(dossier.toPath());
+
+                }catch(IOException e){
+
+                    demarrageVue.afficherErreurCreationDossier();
+
+                    return;
+                }
             }
-            if (resultat == DemarrageControleur.Resultat.ARRETER_EN_ERREUR) {
-                System.exit(1);
+            
+
+            if(!sauvegarde.exists()){
+                
+                try {
+                    repository.creerFichierVide(sauvegarde);
+                    demarrageVue.afficherFichierCree();
+                } catch (IOException e) {
+                    demarrageVue.afficherErreurCreationFichier();
+                }
+                
+            }else if(repository.estIllisible(sauvegarde)){
+                demarrageVue.afficherFichierIllisible();
+                System.exit(1);                                
+
+            }else{
+
+                try {
+                    service.chargerDepuis(sauvegarde.toPath());
+                } catch (NoSuchFileException e) {
+                    demarrageVue.afficherFichierInexistant();
+                } catch (IOException e) {
+                    demarrageVue.afficherErreurLecture(e.getMessage());
+                }
+                                                      
             }
         }
 
