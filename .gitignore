@@ -4,3 +4,9 @@ data/
 .idea/
 .vscode/
 *.iml
+
+# Fichiers générés par Maven
+target/
+
+# Fichiers de journalisation
+logs/

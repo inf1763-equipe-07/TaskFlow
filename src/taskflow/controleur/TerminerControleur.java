@@ -8,7 +8,6 @@ import taskflow.modele.Tache;
 import taskflow.modele.TacheService;
 import taskflow.vue.TerminerVue;
 
-/** Le contrôleur du domaine Consultation pour marquer une tâche comme terminée. */
 public class TerminerControleur {
 
     private final TacheService service;

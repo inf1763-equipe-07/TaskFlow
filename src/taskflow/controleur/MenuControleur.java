@@ -6,10 +6,6 @@ import java.util.OptionalInt;
 
 import taskflow.vue.Console;
 
-/**
- * La boucle principale : afficher le menu, lire le choix, exécuter l'entrée choisie, recommencer.
- * Le choix 0 quitte. Le menu commence vide : chaque domaine ajoute ses entrées dans Main.
- */
 public class MenuControleur {
 
     /** Une entrée du menu : le texte à afficher et le travail à exécuter quand on la choisit. */
@@ -39,7 +35,7 @@ public class MenuControleur {
                 }
             }
         } catch (NoSuchElementException e) {
-            // Plus rien à lire au clavier : on ferme comme si l'utilisateur avait choisi 0.
+        
         }
         console.afficher("");
         console.afficher("Fermeture de TaskFlow.");

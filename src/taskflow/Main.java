@@ -32,14 +32,10 @@ import taskflow.vue.ModifierPrioriteVue;
 import taskflow.controleur.SauvegarderAction;
 import taskflow.vue.SauvegardeVue;
 
-/**
- * Le point d'entrée : crée les objets de l'application, les relie entre eux, puis lance le menu.
- * Il ne contient aucune règle. Chaque domaine y ajoute seulement ses entrées de menu, dans sa zone.
- */
 public class Main {
 
     public static void main(String[] args) {
-        // Les objets partagés
+
         Path chemin =cheminDesDonnees(args);
         TacheRepository repository = new FichierTacheRepository(chemin);
         TacheService service = new TacheService(repository);
@@ -49,23 +45,16 @@ public class Main {
 
         console.afficher("TASKFLOW — Gestion des tâches");
 
-        // Avec --demo, on part de deux tâches de test au lieu du fichier de données :
-        // chaque domaine peut ainsi essayer son travail sans attendre celui des autres.
+        // Avec --demo, on part de deux tâches de test au lieu du fichier de données
         if (List.of(args).contains("--demo")) {
             service.remplacer(tachesDeDemonstration());
             console.afficher("Mode démonstration : 2 tâches de test chargées.");
         } else {
-            // Au démarrage, le domaine Chargement retrouve les tâches sauvegardées. Si le fichier est
-            // illisible, il affiche l'erreur puis arrête l'application avec System.exit(1)
-            // (le code 1 signale une erreur).
 
-            // --- Début domaine Chargement ---
-            // ---
-
-            if (dossier !=null && !dossier.exists()){                                                   //Si un repo n'existe pas, un est creer
+            if (dossier !=null && !dossier.exists()){
                 try{                
 
-                    TacheService.newDir(dossier.toPath());
+                    TacheService.creerDossier(dossier.toPath());
 
                 }catch(IOException e){
 
@@ -78,30 +67,22 @@ public class Main {
 
             if(!sauvegarde.exists()){
                 
-                service.newFichier(sauvegarde);                      //US-13, creation d'un fichier s'il n'existe pas
+                service.creerFichierVide(sauvegarde);
                 
-            }else if(service.isCorrupt(sauvegarde)){                 //US-14, verification de la lisibilite du fichier
+            }else if(service.estIllisible(sauvegarde)){
                 System.err.println("Erreur: Le fichier de données est illisible. Démarrage interrompu");
                 System.exit(1);                                
 
             }else{
 
-                 service.chargement(sauvegarde.toPath());
+                 service.chargerDepuis(sauvegarde.toPath());
                                                       
             }
                 
-
-            // ---
-            // --- Fin domaine Chargement ---
         }
 
-        // Les entrées du menu, dans l'ordre des zones ci-dessous.
-        // Un domaine y ajoute son contrôleur et son entrée, par exemple :
-        //     AjoutControleur ajout = new AjoutControleur(service, new AjoutVue(console));
-        //     entrees.add(new Entree("Ajouter une tâche", ajout::ajouter));
-        List<Entree> entrees = new ArrayList<>();
 
-        // --- Début domaine Ajout ---
+        List<Entree> entrees = new ArrayList<>();
 
         AjoutVue ajoutVue = new AjoutVue(console);
 
@@ -110,11 +91,6 @@ public class Main {
 
         entrees.add(new Entree("Ajouter une tâche", ajoutControleur::ajouter));
 
-        // --- Fin domaine Ajout ---
-
-
-
-        // --- Début domaine Consultation et modification ---
 
         TerminerVue terminerVue = new TerminerVue(console);
 
@@ -136,12 +112,6 @@ public class Main {
 
         entrees.add(new Entree("Modifier la priorité d'une tâche", modifierPrioriteControleur::modifier));
 
-        // --- Fin domaine Consultation et modification ---
-
-
-
-        // --- Début domaine Échéance ---
-        // ---
         EcheanceVue echeanceVue = new EcheanceVue(console);
         GererEcheanceAction gererEcheanceAction =
                 new GererEcheanceAction(service, echeanceVue);
@@ -150,25 +120,13 @@ public class Main {
                 "Gérer une échéance",
                 gererEcheanceAction::gerer
         ));
-        // ---
-        // --- Fin domaine Échéance ---
 
-
-
-        // --- Début domaine Sauvegarde ---
-        // ---
         SauvegarderAction sauvegarderAction = new SauvegarderAction(service, new SauvegardeVue(console));
         entrees.add(new Entree("Sauvegarder les tâches", sauvegarderAction::sauvegarder));
-        // ---
-        // --- Fin domaine Sauvegarde ---
 
         new MenuControleur(console, entrees).lancer();
     }
 
-    /**
-     * Le fichier de données : Sauvegarde.txt, ou le chemin donné en argument
-     * (par exemple donnees-test/exemple.txt pour essayer avec le fichier d'exemple).
-     */
     private static Path cheminDesDonnees(String[] args) {
         for (String argument : args) {
             if (!argument.equals("--demo")) {
@@ -178,7 +136,6 @@ public class Main {
         return Path.of("Sauvegarde.txt");
     }
 
-    /** Les deux tâches de l'exemple de l'énoncé, les mêmes que dans donnees-test/exemple.txt. */
     private static List<Tache> tachesDeDemonstration() {
         try {
             return List.of(

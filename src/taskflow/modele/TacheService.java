@@ -15,28 +15,22 @@ import java.time.LocalDate;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
-/**
- * Garde la liste des tâches et applique les règles qui les concernent.
- */
+
 public class TacheService {
 
     private final TacheRepository repository;
     private final List<Tache> taches = new ArrayList<>();
 
-    // L'identifiant que recevra la prochaine tâche créée.
-    // Le domaine Ajout s'en sert ; remplacer() le recalcule (plus grand identifiant + 1).
     private int prochainId = 1;
 
     public TacheService(TacheRepository repository) {
         this.repository = repository;
     }
 
-    /** Toutes les tâches, dans l'ordre où elles ont été créées. */
     public List<Tache> lister() {
         return List.copyOf(taches);
     }
 
-    /** La tâche portant cet identifiant, ou rien si elle n'existe pas. */
     public Optional<Tache> trouver(int id) {
         for (Tache tache : taches) {
             if (tache.id() == id) {
@@ -48,13 +42,6 @@ public class TacheService {
 
 
 /**
- * Remplace toutes les tâches par la liste fournie, puis recalcule
- * l'identifiant de la prochaine tâche (le plus grand identifiant + 1).
- * La liste est validée avant de modifier les tâches existantes afin
- * de préserver leur contenu si la liste reçue est invalide.
- *
- * Cette méthode sert au chargement du fichier et au mode de démonstration.
- *
  * @param nouvelles liste des tâches qui remplacera la liste actuelle
  * @throws NullPointerException si la liste ou l'une de ses tâches est null
  */
@@ -70,14 +57,10 @@ public class TacheService {
             .orElse(0) + 1;
     }
 
-
-    /** Donne l'identifiant à utiliser pour une nouvelle tâche, puis avance le compteur. */
     private int prendreProchainId() {
         return prochainId++;
     }
 
-    // --- Début domaine Ajout ---
-    // ---
     public void validerTitre(String titre) throws SaisieInvalideException {
         if (titre == null || titre.isBlank()) {
             throw new SaisieInvalideException("Le titre est obligatoire.");
@@ -138,25 +121,10 @@ public class TacheService {
         taches.add(nouvelle);
         return nouvelle;
     }
-    // ---
-    // --- Fin domaine Ajout ---
 
-
-
-    // --- Début domaine Sauvegarde ---
-    // ---
-    /** Confie toutes les tâches au repository, qui les écrit. Lance une IOException si l'écriture échoue. */
     public void sauvegarder() throws java.io.IOException {
         repository.sauvegarder(lister());
     }
-    // ---
-    // --- Fin domaine Sauvegarde ---
-
-
-
-    // --- Début domaine Chargement ---
-    // ---
-
 
     public static List<Tache> charger(Path sauvegarde) throws IOException {
         List<String> lignes = Files.readAllLines(sauvegarde, StandardCharsets.UTF_8);
@@ -201,7 +169,7 @@ public class TacheService {
         return new Tache(id, titre, priorite, echeance, statut);
     }
 
-    public void chargement(Path sauvegarde) {
+    public void chargerDepuis(Path sauvegarde) {
         try {
             remplacer(charger(sauvegarde));
         } catch (NoSuchFileException e) {
@@ -212,11 +180,11 @@ public class TacheService {
     }
 
 
-    public static Path newDir(Path dossier) throws IOException{
+    public static Path creerDossier(Path dossier) throws IOException{
         return Files.createDirectories(dossier);
     }
 
-    public void newFichier(File sauvegarde){
+    public void creerFichierVide(File sauvegarde){
         try{
 
             sauvegarde.createNewFile();
@@ -230,14 +198,11 @@ public class TacheService {
         }
     }
 
-    public boolean isCorrupt(File fichier){
+    public boolean estIllisible(File fichier){
         if(fichier.canRead()){
             return false;
         }
         else{return true;}
     }
-
-    // ---
-    // --- Fin domaine Chargement ---
 
 }
