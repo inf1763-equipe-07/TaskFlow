@@ -184,6 +184,9 @@ Environnement : Windows, Git Bash, JDK 21.
 | Construction Maven Wrapper | BUILD SUCCESS |
 | Compilation | 26 fichiers sources |
 | Temps de construction | 9,498 secondes |
+| Construction depuis un clone local neuf | BUILD SUCCESS |
+| Temps de construction du clone neuf | 10,833 secondes |
+| Non-régression depuis le clone neuf | 14 OK, 0 KO, 1 ignoré sur 15 |
 | Non-régression avec rejouer.sh | 14 OK, 0 KO, 1 ignoré sur 15 |
 
 Le scénario du fichier illisible est ignoré sous Windows,
@@ -203,7 +206,6 @@ Phase 2 :
 
 Travaux restant à compléter :
 
-- Vérification de la phase 2 depuis un clone neuf.
 - Validation du JAR exécutable.
 - Comparaison de la taille des JAR.
 - Validation de la journalisation et du pont Log4j.
