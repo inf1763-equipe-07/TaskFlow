@@ -41,20 +41,22 @@ Linux, macOS ou Git Bash :
 
 ```
 ./mvnw clean package
-java -cp target/classes taskflow.Main
+java -jar target/taskflow-1.1.0-SNAPSHOT-all.jar
 ```
 
 PowerShell :
 
 ```
 .\mvnw.cmd clean package
-java -cp target/classes taskflow.Main
+java -jar target\taskflow-1.1.0-SNAPSHOT-all.jar
 ```
+
+`./mvnw clean package` produit deux JAR dans `target/` : `taskflow-<version>.jar` (nos classes seulement) et **`taskflow-<version>-all.jar`**, le JAR exécutable, qui contient aussi toutes les bibliothèques. C'est lui qu'on lance, et lui seul suffit sur un poste qui n'a que Java 21. À la livraison, la version passe de `1.1.0-SNAPSHOT` à `1.1.0` : le fichier s'appelle alors `taskflow-1.1.0-all.jar`.
 
 Deux options peuvent s'ajouter au lancement, seules ou ensemble :
 
 - `--demo` démarre avec deux tâches de test, les mêmes que dans `donnees-test/exemple.txt`, sans lire le fichier de données ;
-- un chemin, par exemple `java -cp target/classes taskflow.Main essai.txt`, lit et sauvegarde ce fichier au lieu de `Sauvegarde.txt`.
+- un chemin, par exemple `java -jar target/taskflow-1.1.0-SNAPSHOT-all.jar essai.txt`, lit et sauvegarde ce fichier au lieu de `Sauvegarde.txt`.
 
 Remarques :
 
@@ -167,8 +169,7 @@ Pendant l'ajout, une saisie invalide affiche un message, puis la question est re
 
 ## Fichier de données
 
-Par défaut, le fichier s'appelle `Sauvegarde.txt` et se trouve dans le dossier depuis lequel on lance le programme (la racine du dépôt avec les commandes ci-dessus). Un autre chemin peut être donné au lancement (voir Compiler et lancer). Le fichier est en UTF-8, avec une ligne par tâche : `id;priorite;echeance;statut;titre`.
-Par défaut, le fichier s'appelle `Sauvegarde.txt` et se trouve dans le dossier depuis lequel on lance le programme (la racine du dépôt avec les commandes ci-dessus). Un autre chemin peut être donné au lancement (voir Compiler et lancer). Le fichier est en UTF-8, avec une ligne par tâche : `id;priorite;echeance;statut;titre`.
+Par défaut, le fichier s'appelle `Sauvegarde.txt` et se trouve dans le **dossier depuis lequel on lance le programme**, et non dans le dossier du JAR : avec les commandes ci-dessus, c'est la racine du dépôt. Pour utiliser toujours le même fichier, quel que soit le dossier courant, on donne son chemin au lancement. Un autre chemin peut être donné au lancement (voir Compiler et lancer). Le fichier est en UTF-8, avec une ligne par tâche : `id;priorite;echeance;statut;titre`.
 
 - Le titre est en dernier : on lit chaque ligne avec `split(";", 5)`, ce qui permet à un titre de contenir un point-virgule.
 - Une échéance vide signifie « aucune échéance ».
