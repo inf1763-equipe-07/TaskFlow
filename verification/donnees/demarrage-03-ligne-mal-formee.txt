@@ -1,6 +1,0 @@
-1;ELEVEE;2026-10-05;TERMINEE;Vérifier la sauvegarde du serveur
-2;NORMALE;2026-12-15
-3;URGENTE;;A_FAIRE;Priorité inconnue
-4;BASSE;2026-02-30;A_FAIRE;Date impossible
-
-5;NORMALE;;A_FAIRE;Titre avec ; un point-virgule
