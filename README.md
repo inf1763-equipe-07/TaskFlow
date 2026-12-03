@@ -31,7 +31,7 @@ Application Java en console pour gérer une liste de tâches. Projet de l'équip
 
 JDK 21. Le JDK fournit `javac`, qui compile le code, et `java`, qui lance le programme. On vérifie leur version dans un terminal avec `java -version` et `javac -version` : les deux doivent indiquer 21.
 
-Maven n'a pas besoin d'être installé : le dépôt contient le Maven Wrapper (`mvnw`, `mvnw.cmd` et le dossier `.mvn/`). Au premier lancement, il télécharge Maven 3.9.16 depuis Maven Central, ce qui demande une connexion Internet.
+Maven n'a pas besoin d'être installé : le dépôt contient le Maven Wrapper (`mvnw`, `mvnw.cmd` et le dossier `.mvn/`). Au premier lancement, il télécharge Maven 3.9.16 et les bibliothèques du projet depuis Maven Central, ce qui demande une connexion Internet.
 
 ## Compiler et lancer
 
@@ -66,7 +66,7 @@ Remarques :
 
 ## Installer la version 1.1.0
 
-La version 1.1.0 se télécharge depuis la [Release v1.1.0](https://github.com/inf1763-equipe-07/TaskFlow/releases/tag/v1.1.0), sous la forme d'un seul fichier JAR qui contient ses bibliothèques. Il suffit de Java 21 : on lance le JAR avec `java -jar <nom du JAR>.jar`, depuis le dossier où l'on veut garder le fichier de données (voir Fichier de données).
+La version 1.1.0 se télécharge depuis la [Release v1.1.0](https://github.com/inf1763-equipe-07/TaskFlow/releases/tag/v1.1.0), sous la forme d'un seul fichier JAR qui contient ses bibliothèques. Il suffit de Java 21 : on lance le JAR avec `java -jar taskflow-1.1.0-all.jar`, depuis le dossier où l'on veut garder le fichier de données (voir Fichier de données).
 
 > **À confirmer avant publication :** la Release v1.1.0 n'est pas encore publiée. Le lien, le nom du JAR et le lancement avec seulement Java restent à vérifier sur le JAR téléchargé.
 
@@ -119,7 +119,14 @@ Pendant l'ajout, une saisie invalide affiche un message, puis la question est re
 
 ## Fichier de données
 
-Par défaut, le fichier s'appelle `Sauvegarde.txt` et se trouve dans le **dossier depuis lequel on lance le programme**, et non dans le dossier du JAR : avec les commandes ci-dessus, c'est la racine du dépôt. Pour utiliser toujours le même fichier, quel que soit le dossier courant, on donne son chemin au lancement. Un autre chemin peut être donné au lancement (voir Compiler et lancer). Le fichier est en UTF-8, avec une ligne par tâche : `id;priorite;echeance;statut;titre`.
+Par défaut, le fichier s'appelle `Sauvegarde.txt` et se trouve dans le **dossier depuis lequel on lance le programme**, et non dans le dossier du JAR :
+
+- lancé depuis la racine du dépôt avec les commandes ci-dessus, TaskFlow utilise `Sauvegarde.txt` à la racine ;
+- lancé depuis un autre dossier, il utilise le `Sauvegarde.txt` de ce dossier, ou en crée un vide : les tâches enregistrées ailleurs n'y apparaissent pas ;
+- lancé depuis `target/`, il utilise `target/Sauvegarde.txt`, que `./mvnw clean` supprime avec tout le dossier : on évite donc de lancer TaskFlow depuis `target/` ;
+- avec un chemin en argument, par exemple `java -jar target/taskflow-1.1.0-SNAPSHOT-all.jar /chemin/vers/mes-taches.txt`, il utilise toujours ce fichier, quel que soit le dossier de lancement ; un chemin relatif part du dossier de lancement, et les dossiers manquants sont créés.
+
+Le fichier est en UTF-8, avec une ligne par tâche : `id;priorite;echeance;statut;titre`.
 
 - Le titre est en dernier : on lit chaque ligne avec `split(";", 5)`, ce qui permet à un titre de contenir un point-virgule.
 - Une échéance vide signifie « aucune échéance ».
@@ -135,15 +142,7 @@ Exemple :
 
 Un fichier d'exemple, avec des données fictives, est fourni dans [`donnees-test/exemple.txt`](donnees-test/exemple.txt).
 
-Le chemin `Sauvegarde.txt` est relatif au dossier depuis lequel on lance `java`, et non à l'emplacement du JAR. Pour retrouver toujours les mêmes tâches, on lance TaskFlow depuis le même dossier ou on donne le chemin du fichier en argument :
-
-- `java -jar target/<nom du JAR>.jar`, lancé depuis la racine du dépôt, utilise `Sauvegarde.txt` à la racine ;
-- lancé depuis `target/`, il utilise `target/Sauvegarde.txt`, que `./mvnw clean` supprime : on évite donc de lancer TaskFlow depuis `target/` ;
-- `java -jar <nom du JAR>.jar /chemin/vers/Sauvegarde.txt` utilise toujours ce fichier, quel que soit le dossier de lancement.
-
-Les fichiers créés par la version 1.0.0 sont relus et réécrits sans perte, sous Windows comme sous Linux : voir les scénarios `compatibilite-01-aller-retour` et `compatibilite-02-fichier-vide` dans `verification/`, leurs résultats dans [`docs/verification.md`](docs/verification.md) et la [revue de la PR #122](https://github.com/inf1763-equipe-07/TaskFlow/pull/122).
-
-> **À confirmer avant publication :** l'emplacement de `Sauvegarde.txt` (dossier courant, ou chemin donné en argument) a été vérifié avec `java -cp` et `verification/rejouer.sh`, qui lance TaskFlow depuis un autre dossier que la racine, sous Windows et sous Linux (revue de la PR #122). Il reste à confirmer avec le JAR exécutable.
+Les fichiers créés par la version 1.0.0 sont relus et réécrits sans perte, avec le JAR comme avec `java -cp`, sous Windows comme sous Linux. Un tel fichier, avec des données fictives, est fourni dans [`verification/donnees/compatibilite-01-aller-retour.txt`](verification/donnees/compatibilite-01-aller-retour.txt) : les scénarios `compatibilite-01-aller-retour` et `compatibilite-02-fichier-vide` le vérifient, avec leurs résultats dans [`docs/verification.md`](docs/verification.md) et la [revue de la PR #122](https://github.com/inf1763-equipe-07/TaskFlow/pull/122).
 
 ## Sauvegarde et rechargement
 
@@ -171,7 +170,7 @@ En mode `--demo`, le fichier n'est pas lu : une sauvegarde remplace alors son co
 
 ## Export Excel
 
-> **À confirmer avant publication :** l'export est en cours d'intégration (PR #106 et #104, non fusionnées). Cette section décrit le comportement de la PR #104, qui complète #106 avec la cellule vide et le message d'échec ; elle doit être revérifiée après la fusion. Dans ces PR, l'échec d'un export n'est pas encore journalisé.
+> **À confirmer avant publication :** l'export est en cours d'intégration (PR #139 et #138, non fusionnées, qui remplacent #106 et #104, fermées). Cette section décrit le comportement de la PR #138, qui complète #139 avec la cellule vide et le message d'échec ; elle doit être revérifiée après la fusion. Dans ces PR, l'échec d'un export n'est pas encore journalisé.
 
 L'entrée « Exporter en .xlsx » du menu écrit les tâches dans un classeur Excel :
 
@@ -179,13 +178,13 @@ L'entrée « Exporter en .xlsx » du menu écrit les tâches dans un classeur Ex
 - sans nom (Entrée), le fichier s'appelle `taches_AAAA-MM-JJ_HH-mm-ss.xlsx`, avec la date et l'heure de l'export ;
 - le classeur est écrit dans le dossier `export/` du dossier de lancement, créé au besoin ;
 - la feuille « Tâches » contient une ligne d'en-tête (ID, Titre, Priorité, Échéance, Statut), puis une ligne par tâche ; la priorité et le statut utilisent les noms internes (`ELEVEE`, `A_FAIRE`…) et une tâche sans échéance laisse la cellule vide ;
-- avec une liste vide, le programme affiche « Aucune tâche à exporter. » et ne crée aucun fichier ;
+- avec une liste vide, le programme affiche « Aucune tâche à exporter. », sans rien demander, et ne crée aucun fichier ;
 - si l'export réussit, il affiche « Exporté vers » suivi du chemin complet du fichier ;
 - si l'export échoue, par exemple parce que le fichier est déjà ouvert dans Excel sous Windows, il affiche « Exportation impossible : » suivi de la raison, sans message de réussite.
 
 ## Journalisation
 
-> **À confirmer avant publication :** la journalisation est en cours d'intégration (PR #107, non fusionnée). Cette section décrit la configuration prévue dans cette PR et les exigences de l'énoncé. Dans la version actuelle de la PR, le journal s'affiche aussi dans la console et certains messages destinés à l'utilisateur ne sont plus affichés : à corriger avant publication.
+> **À confirmer avant publication :** la journalisation est en cours d'intégration (PR #107, non fusionnée). Cette section décrit la configuration prévue dans cette PR et les exigences de l'énoncé. Après la fusion, il faudra vérifier que le journal ne s'affiche pas dans la console et que les messages destinés à l'utilisateur restent inchangés (`verification/rejouer.sh --jar`).
 
 TaskFlow tient un journal pour comprendre un problème après coup :
 
