@@ -45,14 +45,7 @@ public class GererEcheanceAction {
 
         switch (action) {
             case "1":
-                String texteDate = vue.demanderDate();
-
-                try {
-                    tache.definirEcheance(texteDate);
-                    vue.afficherSucces(tache);
-                } catch (SaisieInvalideException e) {
-                    vue.afficherErreur(e.getMessage());
-                }
+                definirEcheance(tache);
                 break;
 
             case "2":
@@ -68,6 +61,17 @@ public class GererEcheanceAction {
                 vue.afficherErreur(
                         "choix invalide. Sélectionnez 1, 2 ou 0.");
                 break;
+        }
+    }
+
+    private void definirEcheance(Tache tache) {
+        String texteDate = vue.demanderDate();
+
+        try {
+            tache.definirEcheance(texteDate);
+            vue.afficherSucces(tache);
+        } catch (SaisieInvalideException e) {
+            vue.afficherErreur(e.getMessage());
         }
     }
 }
