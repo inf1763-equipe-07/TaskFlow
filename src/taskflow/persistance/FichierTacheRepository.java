@@ -1,5 +1,6 @@
 package taskflow.persistance;
 
+import java.io.File;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -107,5 +108,30 @@ public class FichierTacheRepository implements TacheRepository {
             texte.append(versLigne(tache)).append('\n');
         }
         return texte.toString();
+    }
+
+    public static Path creerDossier(Path dossier) throws IOException{
+        return Files.createDirectories(dossier);
+    }
+
+    public void creerFichierVide(File sauvegarde){
+        try{
+
+            sauvegarde.createNewFile();
+
+            System.out.println("Aucun fichier de sauvegarde trouve, un nouveau a ete cree");
+
+        }catch(IOException IO){
+
+            System.out.println("Une erreur s'est produite");
+
+        }
+    }
+
+    public boolean estIllisible(File fichier){
+        if(fichier.canRead()){
+            return false;
+        }
+        else{return true;}
     }
 }
