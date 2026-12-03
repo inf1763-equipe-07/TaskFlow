@@ -20,11 +20,9 @@ personnelle de chaque membre de l'équipe.
 Le fichier pom.xml centralise les propriétés, les
 dépendances, leurs versions et les plugins de construction.
 
-La structure src/taskflow est temporairement conservée
-pour éviter les conflits avec les refactorings en cours.
-
-Le déplacement vers src/main/java sera effectué dans
-une deuxième phase de la migration Maven.
+Les sources Java sont désormais placées dans src/main/java,
+conformément à la structure standard Maven.
+La configuration temporaire sourceDirectory a été supprimée du pom.xml.
 
 ## 3. Maven Wrapper
 
@@ -146,6 +144,8 @@ seront réalisées dans une contribution distincte.
 
 ## 7. Vérifications réalisées
 
+### Phase 1
+
 Date : 1er décembre 2026.
 
 Environnement : Windows, Git Bash, JDK 21.
@@ -171,15 +171,39 @@ La construction depuis un clone neuf a été vérifiée
 sans réutiliser les fichiers générés du projet initial,
 avec le cache Maven local existant.
 
+### Phase 2
+
+Date : 2 décembre 2026.
+
+Environnement : Windows, Git Bash, JDK 21.
+
+| Vérification | Résultat |
+|---|---|
+| Déplacement des sources avec git mv | 26 fichiers, contenu inchangé |
+| Structure standard Maven | Conforme |
+| Construction Maven Wrapper | BUILD SUCCESS |
+| Compilation | 26 fichiers sources |
+| Temps de construction | 9,498 secondes |
+| Non-régression avec rejouer.sh | 14 OK, 0 KO, 1 ignoré sur 15 |
+
+Le scénario du fichier illisible est ignoré sous Windows,
+car chmod 000 ne bloque pas la lecture sur ce système.
+
 ## 8. Suivi de la migration
 
 - Issue : #100
 - Branche : build/100-migration-maven
 - Commit initial : 10e634f
 
+Phase 2 :
+
+- Branche : build/100-migration-maven-phase2
+- Déplacement des sources : c167827
+- Adoption de la structure standard Maven : 66ef835
+
 Travaux restant à compléter :
 
-- Déplacement des sources vers src/main/java.
+- Vérification de la phase 2 depuis un clone neuf.
 - Validation du JAR exécutable.
 - Comparaison de la taille des JAR.
 - Validation de la journalisation et du pont Log4j.
