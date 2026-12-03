@@ -34,7 +34,4 @@ public class ExportVue {
     public void afficherAucuneTache() {
         console.afficher("Aucune tâche à exporter.");
     }
-    public void afficherErreur(String message) {
-        console.afficher("Exportation impossible : " + message);
-    }
 }
