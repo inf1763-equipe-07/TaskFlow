@@ -174,8 +174,7 @@ public class FichierTacheRepository implements TacheRepository {
                 logger.error(
                         "Ligne {} ignorée : {}",
                         i + 1,
-                        e.getMessage(),
-                        e);
+                        e.getMessage());
             }
         }
 

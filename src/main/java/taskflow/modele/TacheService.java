@@ -27,7 +27,8 @@ public class TacheService {
 
     public TacheService(TacheRepository repository) {
         this.repository = repository;
-        logger.info("Service des tâches initialisé.");
+
+
     }
 
     public List<Tache> lister() {
@@ -168,9 +169,7 @@ public class TacheService {
     public void sauvegarder() throws IOException {
         repository.sauvegarder(lister());
 
-        logger.info(
-                "Sauvegarde effectuée : {} tâche(s).",
-                taches.size());
+        
     }
 
     // --- Domaine Chargement ---
@@ -182,9 +181,6 @@ public class TacheService {
 
         remplacer(chargees);
 
-        logger.info(
-                "Chargement terminé depuis {} : {} tâche(s).",
-                sauvegarde,
-                chargees.size());
+       
     }
 }
