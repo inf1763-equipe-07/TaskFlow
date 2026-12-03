@@ -50,6 +50,8 @@ Une PR de refactoring ne modifie jamais une référence. Si une référence doit
 | `echeance-05-date-invalide` | Date impossible (2026-02-30), mauvais format (20-11-2026), saisie vide : échéance inchangée | Fichier d'exemple |
 | `echeance-06-identifiant-invalide` | Identifiant inconnu (99), non numérique (abc), nul (0) et négatif (-3) | Fichier d'exemple |
 | `echeance-07-action-invalide` | Action inconnue (9) | Fichier d'exemple |
+| `compatibilite-01-aller-retour` | Fichier créé par la v1.0.0 (3 priorités, 2 statuts, échéance présente ou absente, accents, titre contenant `;`) rechargé puis sauvegardé : fichier final identique | Fichier v1.0.0 |
+| `compatibilite-02-fichier-vide` | Fichier existant de 0 octet, comme celui que crée la v1.0.0 au premier démarrage : liste vide, fichier inchangé | Fichier vide |
 
 ## Limites connues
 
