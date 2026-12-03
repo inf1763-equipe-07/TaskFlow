@@ -36,27 +36,27 @@ Les commandes se lancent depuis la racine du dépôt, avec le JDK 21 installé (
 Linux, macOS ou Git Bash :
 
 ```
-javac -encoding UTF-8 -d out $(find src -name "*.java")
-java -cp out taskflow.Main
+./mvnw clean package
+java -cp target/classes taskflow.Main
 ```
 
 PowerShell :
 
 ```
-javac -encoding UTF-8 -d out (Get-ChildItem -Path src -Recurse -Filter *.java).FullName
-java -cp out taskflow.Main
+.\mvnw.cmd clean package
+java -cp target/classes taskflow.Main
 ```
 
 Deux options peuvent s'ajouter au lancement, seules ou ensemble :
 
 - `--demo` démarre avec deux tâches de test, les mêmes que dans `donnees-test/exemple.txt`, sans lire le fichier de données ;
-- un chemin, par exemple `java -cp out taskflow.Main essai.txt`, lit et sauvegarde ce fichier au lieu de `Sauvegarde.txt`.
+- un chemin, par exemple `java -cp target/classes taskflow.Main essai.txt`, lit et sauvegarde ce fichier au lieu de `Sauvegarde.txt`.
 
 Remarques :
 
 - Le menu s'affiche : on choisit une entrée par son numéro, et `0` quitte. Pendant un ajout, `0` annule la saisie.
 - Le programme lit et écrit en UTF-8. Le terminal doit être en UTF-8 pour que les accents s'affichent bien ; sous Windows, on l'y met avec `chcp 65001` avant de lancer.
-- Le dossier `out/` contient les fichiers compilés. Git l'ignore, on peut le supprimer à tout moment.
+- Le dossier `target/` contient les fichiers générés par Maven. Git l'ignore, on peut le supprimer à tout moment.
 
 ## Exemple d'utilisation
 
@@ -149,7 +149,7 @@ En mode `--demo`, le fichier n'est pas lu : une sauvegarde remplace alors son co
 
 ## Architecture
 
-Le code est dans `src/taskflow`, réparti en quatre paquets :
+Le code est dans `src/main/java/taskflow`, réparti en quatre paquets :
 
 - `modele` : les tâches et leurs règles (titre, priorité, échéance, identifiants) ;
 - `vue` : l'affichage et la saisie dans la console ;

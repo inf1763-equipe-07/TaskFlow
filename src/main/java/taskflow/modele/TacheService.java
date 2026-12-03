@@ -1,0 +1,130 @@
+
+package taskflow.modele;
+
+import java.io.IOException;
+import java.nio.file.Path;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+
+public class TacheService {
+
+    private final TacheRepository repository;
+    private final List<Tache> taches = new ArrayList<>();
+
+    private int prochainId = 1;
+
+    public TacheService(TacheRepository repository) {
+        this.repository = repository;
+    }
+
+    public List<Tache> lister() {
+        return List.copyOf(taches);
+    }
+
+    public Optional<Tache> trouver(int id) {
+        for (Tache tache : taches) {
+            if (tache.id() == id) {
+                return Optional.of(tache);
+            }
+        }
+        return Optional.empty();
+    }
+
+
+    /**
+     * Remplace toutes les tâches et recalcule le prochain identifiant (plus grand + 1).
+     * La liste est copiée avant de vider les tâches actuelles : si elle est invalide,
+     * rien n'est perdu. Sert au chargement et au mode --demo.
+     *
+     * @param nouvelles liste des tâches qui remplacera la liste actuelle
+     * @throws NullPointerException si la liste ou l'une de ses tâches est null
+     */
+    public void remplacer(List<Tache> nouvelles) {
+        List<Tache> copie = List.copyOf(nouvelles);
+
+        taches.clear();
+        taches.addAll(copie);
+
+        prochainId = taches.stream()
+            .mapToInt(Tache::id)
+            .max()
+            .orElse(0) + 1;
+    }
+
+    private int prendreProchainId() {
+        return prochainId++;
+    }
+
+    public void validerTitre(String titre) throws SaisieInvalideException {
+        if (titre == null || titre.isBlank()) {
+            throw new SaisieInvalideException("Le titre est obligatoire.");
+        }
+    }
+
+    public Priorite interpreterPriorite(String saisie)
+            throws SaisieInvalideException {
+        if (saisie == null || saisie.isBlank()) {
+            return Priorite.NORMALE;
+        }
+
+        return Priorite.depuisLibelle(saisie);
+    }
+
+    public LocalDate interpreterEcheance(String saisie)
+            throws SaisieInvalideException {
+        if (saisie == null || saisie.isBlank()) {
+            return null;
+        }
+
+        if (!saisie.matches("\\d{4}-\\d{2}-\\d{2}")) {
+            throw new SaisieInvalideException(
+                    "La date doit respecter le format AAAA-MM-JJ.");
+        }
+
+        try {
+            return LocalDate.parse(saisie);
+        } catch (DateTimeParseException e) {
+            throw new SaisieInvalideException(
+                    "La date indiquée n'existe pas dans le calendrier.");
+        }
+    }
+
+    public Tache ajouter(String titre) throws SaisieInvalideException {
+        return ajouter(titre, null, null);
+    }
+
+    public Tache ajouter(String titre, String prioriteSaisie)
+            throws SaisieInvalideException {
+        return ajouter(titre, prioriteSaisie, null);
+    }
+
+    public Tache ajouter(String titre, String prioriteSaisie,
+                         LocalDate echeance)
+            throws SaisieInvalideException {
+        validerTitre(titre);
+        Priorite priorite = interpreterPriorite(prioriteSaisie);
+
+        Tache nouvelle = new Tache(
+                prendreProchainId(),
+                titre,
+                priorite,
+                echeance,
+                Statut.A_FAIRE
+        );
+
+        taches.add(nouvelle);
+        return nouvelle;
+    }
+
+    public void sauvegarder() throws java.io.IOException {
+        repository.sauvegarder(lister());
+    }
+
+    public void chargerDepuis(Path sauvegarde) throws IOException {
+        remplacer(repository.charger(sauvegarde));
+    }
+
+}

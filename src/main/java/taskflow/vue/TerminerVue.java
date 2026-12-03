@@ -1,0 +1,25 @@
+
+package taskflow.vue;
+
+import java.util.OptionalInt;
+
+import taskflow.modele.Tache;
+
+public class TerminerVue extends Vue {
+
+    public TerminerVue(Console console) {
+        super(console);
+    }
+
+    public OptionalInt demanderId() {
+        return lireEntier("Identifiant de la tâche à terminer : ");
+    }
+
+    public void afficherTerminee(Tache tache) {
+        afficherSucces("Tâche " + tache.id() + " marquée comme terminée.");
+    }
+
+    public void afficherDejaTerminee(int id) {
+        afficher("La tâche " + id + " est déjà terminée.");
+    }
+}
