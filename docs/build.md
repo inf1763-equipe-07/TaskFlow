@@ -20,11 +20,9 @@ personnelle de chaque membre de l'équipe.
 Le fichier pom.xml centralise les propriétés, les
 dépendances, leurs versions et les plugins de construction.
 
-La structure src/taskflow est temporairement conservée
-pour éviter les conflits avec les refactorings en cours.
-
-Le déplacement vers src/main/java sera effectué dans
-une deuxième phase de la migration Maven.
+Les sources Java sont désormais placées dans src/main/java,
+conformément à la structure standard Maven.
+La configuration temporaire sourceDirectory a été supprimée du pom.xml.
 
 ## 3. Maven Wrapper
 
@@ -71,6 +69,40 @@ Les versions des dépendances et des plugins déclarés
 sont fixées explicitement.
 
 Le BOM Log4j permet d'aligner les versions de ses composants.
+
+### Justification des versions — SemVer (§5.4)
+
+La gestion sémantique des versions repose sur le format MAJOR.MINOR.PATCH :
+
+- MAJOR : changements potentiellement incompatibles avec les versions précédentes.
+- MINOR : ajout de fonctionnalités rétrocompatibles.
+- PATCH : correction d'anomalies sans rupture de compatibilité.
+
+Les versions retenues correspondent aux dernières versions stables
+disponibles au lancement du mini-projet, le 25 novembre 2026.
+
+| Bibliothèque | Version | Justification |
+|---|---|---|
+| Logback | 1.6.8 | Version stable du 19 novembre 2026. Version corrective de la branche 1.6, compatible avec SLF4J 2.0 et Java 21. |
+| Apache POI | 6.0.0 | Version majeure stable du 22 octobre 2026. Elle introduit des changements potentiellement incompatibles avec la branche 5.x et nécessite Java 17 au minimum. Notre JDK 21 satisfait cette exigence. |
+| Log4j | 2.26.1 | Version corrective stable publiée en juin 2026, intégrant des corrections de la version 2.26.0. Le BOM garantit l'alignement de ses composants. |
+
+Maven Central affiche 3.0.0-beta2 comme version la plus récente de log4j-to-slf4j. Cependant, le suffixe beta indique une préversion. Nous retenons donc 2.26.1, dernière version stable au lancement du mini-projet, conformément à la section 5.4 de l'énoncé.
+
+Les versions sont fixées explicitement dans le pom.xml pour garantir
+la reproductibilité de la construction et éviter les mises à jour
+automatiques potentiellement incompatibles.
+
+Aucune dépendance SNAPSHOT, alpha, beta ou RC n'est utilisée.
+Toute future mise à jour devra être suivie de vérifications de non-régression.
+
+Sources officielles :
+
+- [Semantic Versioning 2.0.0](https://semver.org/lang/fr/)
+- [Logback - Release notes](https://logback.qos.ch/news.html)
+- [Apache POI - History of Changes](https://poi.apache.org/changes.html)
+- [Apache POI - Versioning](https://poi.apache.org/versioning.html)
+- [Apache Log4j - Release notes](https://logging.apache.org/log4j/2.x/release-notes.html)
 
 ### Arbre des dépendances
 
@@ -138,13 +170,26 @@ de l'intégration de la journalisation et de l'export Excel.
 | JAR | 3.5.1 | Création du JAR simple |
 | Shade | 3.6.2 | Création du JAR avec ses dépendances |
 
-Le plugin Shade est préconfiguré dans pluginManagement,
-mais n'est pas encore activé.
+### JAR exécutable (volet D)
 
-Son intégration et la validation du JAR exécutable
-seront réalisées dans une contribution distincte.
+Le plugin Shade est rattaché à la phase `package` : `./mvnw clean package` produit, en plus du JAR simple, le JAR exécutable `target/taskflow-<version>-all.jar`, qui se lance avec `java -jar`.
+
+| Élément de la configuration | Rôle |
+|---|---|
+| `<phase>package</phase>` + goal `shade` | Le JAR exécutable est construit à chaque `package`, sans commande supplémentaire |
+| `shadedArtifactAttached` + classifier `all` | Le JAR simple est conservé ; le JAR exécutable porte le suffixe `-all` |
+| `ManifestResourceTransformer` + `mainClass` | Écrit `Main-Class: taskflow.Main` dans le manifeste : `java -jar` sait quelle classe lancer |
+| `Multi-Release: true` | `log4j-api` contient des classes propres à Java 9 et plus ; sans cette entrée, Java les ignorerait |
+| `ServicesResourceTransformer` | Fusionne les fichiers `META-INF/services` des bibliothèques au lieu d'en garder un seul |
+| Exclusions (`*.SF`, `*.DSA`, `*.RSA`, `module-info.class`, `MANIFEST.MF`) | Signatures et descripteurs propres à chaque bibliothèque, invalides une fois les classes réunies dans un seul JAR |
+
+**Pourquoi Shade plutôt que maven-assembly-plugin (semaine 7).** L'énoncé (§6.1) accepte les deux. La recette `jar-with-dependencies` d'assembly copie les fichiers des bibliothèques les uns sur les autres : quand deux bibliothèques fournissent le même fichier, un seul est gardé. C'est le cas ici : `poi` et `poi-ooxml` déclarent toutes deux `META-INF/services/org.apache.poi.ss.usermodel.WorkbookProvider` (fabriques `.xls` et `.xlsx`). Avec assembly, l'une des deux serait perdue ; avec Shade, `ServicesResourceTransformer` les fusionne. Dans le JAR produit, le fichier contient bien `XSSFWorkbookFactory` et `HSSFWorkbookFactory`.
+
+**Taille.** Le JAR simple fait environ 38 Ko ; le JAR exécutable environ 21 Mo, dont l'essentiel vient d'Apache POI et de ses dépendances (`poi-ooxml-lite`, `xmlbeans`, `commons-compress`…).
 
 ## 7. Vérifications réalisées
+
+### Phase 1
 
 Date : 1er décembre 2026.
 
@@ -171,17 +216,42 @@ La construction depuis un clone neuf a été vérifiée
 sans réutiliser les fichiers générés du projet initial,
 avec le cache Maven local existant.
 
+### Phase 2
+
+Date : 2 décembre 2026.
+
+Environnement : Windows, Git Bash, JDK 21.
+
+| Vérification | Résultat |
+|---|---|
+| Déplacement des sources avec git mv | 26 fichiers, contenu inchangé |
+| Structure standard Maven | Conforme |
+| Construction Maven Wrapper | BUILD SUCCESS |
+| Compilation | 26 fichiers sources |
+| Temps de construction | 9,498 secondes |
+| Construction depuis un clone local neuf | BUILD SUCCESS |
+| Temps de construction du clone neuf | 10,833 secondes |
+| Non-régression depuis le clone neuf | 14 OK, 0 KO, 1 ignoré sur 15 |
+| Non-régression avec rejouer.sh | 14 OK, 0 KO, 1 ignoré sur 15 |
+
+Le scénario du fichier illisible est ignoré sous Windows,
+car chmod 000 ne bloque pas la lecture sur ce système.
+
 ## 8. Suivi de la migration
 
 - Issue : #100
 - Branche : build/100-migration-maven
 - Commit initial : 10e634f
 
+Phase 2 :
+
+- Branche : build/100-migration-maven-phase2
+- Déplacement des sources : c167827
+- Adoption de la structure standard Maven : 66ef835
+
 Travaux restant à compléter :
 
-- Déplacement des sources vers src/main/java.
 - Validation du JAR exécutable.
 - Comparaison de la taille des JAR.
 - Validation de la journalisation et du pont Log4j.
 - Vérification des fonctionnalités d'export Excel.
-- Justification finale des versions des bibliothèques.

@@ -40,37 +40,29 @@ Les commandes se lancent depuis la racine du dépôt, avec le JDK 21 installé (
 Linux, macOS ou Git Bash :
 
 ```
-javac -encoding UTF-8 -d out $(find src -name "*.java")
-java -cp out taskflow.Main
+./mvnw clean package
+java -jar target/taskflow-1.1.0-SNAPSHOT-all.jar
 ```
 
 PowerShell :
 
 ```
-javac -encoding UTF-8 -d out (Get-ChildItem -Path src -Recurse -Filter *.java).FullName
-java -cp out taskflow.Main
+.\mvnw.cmd clean package
+java -jar target\taskflow-1.1.0-SNAPSHOT-all.jar
 ```
 
-Avec Maven, depuis la racine du dépôt (`.\mvnw.cmd` sous PowerShell) :
-
-```
-./mvnw clean package
-```
-
-Les fichiers produits vont dans `target/`, que Git ignore.
-
-> **À confirmer avant publication :** le JAR exécutable n'est pas encore activé ; le plugin Shade est seulement préconfiguré dans `pom.xml`. Une fois activé, on lancera TaskFlow avec `java -jar target/<nom du JAR>.jar`. D'après la configuration actuelle, le nom attendu est `taskflow-1.1.0-SNAPSHOT-all.jar`, à vérifier après construction.
+`./mvnw clean package` produit deux JAR dans `target/` : `taskflow-<version>.jar` (nos classes seulement) et **`taskflow-<version>-all.jar`**, le JAR exécutable, qui contient aussi toutes les bibliothèques. C'est lui qu'on lance, et lui seul suffit sur un poste qui n'a que Java 21. À la livraison, la version passe de `1.1.0-SNAPSHOT` à `1.1.0` : le fichier s'appelle alors `taskflow-1.1.0-all.jar`.
 
 Deux options peuvent s'ajouter au lancement, seules ou ensemble :
 
 - `--demo` démarre avec deux tâches de test, les mêmes que dans `donnees-test/exemple.txt`, sans lire le fichier de données ;
-- un chemin, par exemple `java -cp out taskflow.Main essai.txt`, lit et sauvegarde ce fichier au lieu de `Sauvegarde.txt`.
+- un chemin, par exemple `java -jar target/taskflow-1.1.0-SNAPSHOT-all.jar essai.txt`, lit et sauvegarde ce fichier au lieu de `Sauvegarde.txt`.
 
 Remarques :
 
 - Le menu s'affiche : on choisit une entrée par son numéro, et `0` quitte. Pendant un ajout, `0` annule la saisie.
 - Le programme lit et écrit en UTF-8. Le terminal doit être en UTF-8 pour que les accents s'affichent bien ; sous Windows, on l'y met avec `chcp 65001` avant de lancer.
-- Le dossier `out/` contient les fichiers compilés. Git l'ignore, on peut le supprimer à tout moment.
+- Le dossier `target/` contient les fichiers générés par Maven. Git l'ignore, on peut le supprimer à tout moment.
 
 ## Installer la version 1.1.0
 
@@ -127,7 +119,7 @@ Pendant l'ajout, une saisie invalide affiche un message, puis la question est re
 
 ## Fichier de données
 
-Par défaut, le fichier s'appelle `Sauvegarde.txt` et se trouve dans le dossier depuis lequel on lance le programme (la racine du dépôt avec les commandes ci-dessus). Un autre chemin peut être donné au lancement (voir Compiler et lancer). Le fichier est en UTF-8, avec une ligne par tâche : `id;priorite;echeance;statut;titre`.
+Par défaut, le fichier s'appelle `Sauvegarde.txt` et se trouve dans le **dossier depuis lequel on lance le programme**, et non dans le dossier du JAR : avec les commandes ci-dessus, c'est la racine du dépôt. Pour utiliser toujours le même fichier, quel que soit le dossier courant, on donne son chemin au lancement. Un autre chemin peut être donné au lancement (voir Compiler et lancer). Le fichier est en UTF-8, avec une ligne par tâche : `id;priorite;echeance;statut;titre`.
 
 - Le titre est en dernier : on lit chaque ligne avec `split(";", 5)`, ce qui permet à un titre de contenir un point-virgule.
 - Une échéance vide signifie « aucune échéance ».
@@ -206,7 +198,7 @@ TaskFlow tient un journal pour comprendre un problème après coup :
 
 ## Architecture
 
-Le code est dans `src/taskflow`, réparti en quatre paquets :
+Le code est dans `src/main/java/taskflow`, réparti en quatre paquets :
 
 - `modele` : les tâches et leurs règles (titre, priorité, échéance, identifiants) ;
 - `vue` : l'affichage et la saisie dans la console ;

@@ -52,6 +52,11 @@ Une PR de refactoring ne modifie jamais une référence. Si une référence doit
 | `echeance-07-action-invalide` | Action inconnue (9) | Fichier d'exemple |
 | `compatibilite-01-aller-retour` | Fichier créé par la v1.0.0 (3 priorités, 2 statuts, échéance présente ou absente, accents, titre contenant `;`) rechargé puis sauvegardé : fichier final identique | Fichier v1.0.0 |
 | `compatibilite-02-fichier-vide` | Fichier existant de 0 octet, comme celui que crée la v1.0.0 au premier démarrage : liste vide, fichier inchangé | Fichier vide |
+| `ajout-01-erreurs` | Titre vide et composé d'espaces, priorité invalide puis corrigée, date impossible puis corrigée, ajout réussi, second ajout annulé avec 0 | Fichier d'exemple |
+| `priorite-01-modifier` | Modifier la priorité de deux tâches (Élevée, Basse), puis sauvegarder | Fichier d'exemple |
+| `priorite-02-erreurs` | Priorité invalide refusée, identifiant inconnu (99) et non numérique (abc) | Fichier d'exemple |
+| `statut-01-terminer` | Terminer une tâche, puis « déjà terminée » au second essai, puis sauvegarder | Fichier d'exemple |
+| `statut-02-identifiant-invalide` | Identifiant inconnu (99) et non numérique (abc) au moment de terminer | Fichier d'exemple |
 
 ## Limites connues
 
