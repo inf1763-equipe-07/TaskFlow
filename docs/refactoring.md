@@ -196,7 +196,7 @@ Aucune sortie de référence modifiée. Aucun changement de comportement.
 
 - Issue : #94
 - Branche : refactor/R8-deplacer-lecture-fichier
-- Pull Request : à compléter
+- Pull Request : [#117](https://github.com/inf1763-equipe-07/TaskFlow/pull/117)
 
 #### Avant
 
