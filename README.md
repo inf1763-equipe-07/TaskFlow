@@ -22,7 +22,7 @@ Application Java en console pour gérer une liste de tâches. Projet de l'équip
 - modifier la priorité d'une tâche existante ;
 - attribuer, modifier ou retirer l'échéance d'une tâche existante ;
 - sauvegarder les tâches dans un fichier ;
-- exporter les tâches dans un fichier Excel (.xlsx));
+- exporter les tâches dans un fichier Excel (.xlsx);
 - signaler un échec de sauvegarde, sans jamais annoncer une fausse réussite ;
 - recharger les tâches au démarrage.
 
@@ -168,6 +168,9 @@ Le code est dans `src/main/java/taskflow`, réparti en quatre paquets :
 - Si on appuie sur Entrée sans nom, le fichier s'appelle `taches_AAAA-MM-JJ_HH-mm-ss.xlsx`. L'extension `.xlsx` est ajoutée si elle manque, et les caractères interdits dans un nom de fichier sont retirés.
 - Le fichier est créé dans le dossier `export/`, à côté de `Sauvegarde.txt`.
 - Colonnes : ID, Titre, Priorité, Échéance, Statut, avec une ligne d'en-tête puis une ligne par tâche.
+- Une tâche sans échéance produit une cellule vide dans la colonne Échéance.
+- S'il n'y a aucune tâche, le programme affiche « Aucune tâche à exporter. » et aucun fichier n'est créé.
+- Si l'écriture échoue (dossier inaccessible, fichier ouvert dans Excel…), le programme affiche « Erreur : impossible d'exporter les tâches… », jamais un message de réussite. L'échec est journalisé (ERROR) et le menu continue.
 
 ## Limites connues
 
