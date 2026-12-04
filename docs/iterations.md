@@ -1024,3 +1024,59 @@ Ordre du jour :
 Les neuf catégories de vérification exigées par la section 8 de l'énoncé doivent être couvertes et leurs résultats documentés.
 
 Les contributions de chaque membre doivent être identifiables dans les Issues, les PR et la documentation.
+
+## 17. Suivi du 4 décembre 2026 — Livraison du MP2
+
+### Bilan de fin d'itération
+
+Toutes les fonctionnalités prévues pour le MP2 sont intégrées
+dans main.
+
+Les contributions fusionnées aujourd'hui sont :
+
+- PR #139 : export Excel US-15.
+- PR #138 : gestion des cas particuliers US-16.
+- PR #140 : bilan d'avancement et plan de livraison.
+- PR #142 : finalisation du README.
+- PR #141 : actualisation de docs/organisation.md.
+- PR #149 : vérifications et contrôles indépendants.
+
+Les vérifications réalisées par Ahmed sur main donnent
+20 OK et 0 KO (commit f055e83).
+
+L'export Excel est fonctionnel et aucun message Log4j
+ou Apache POI n'apparaît dans la console.
+
+La correction de journalisation des exceptions (PR #148)
+reste en attente d'intégration.
+
+### Travaux restants et responsabilités
+
+| Responsable | Actions |
+|---|---|
+| Sofiane | Clôture de l'itération, actualisation de build.md et coordination de la livraison. |
+| Ahmed | Intégration des dernières PR et vérifications finales. |
+| Marc-Raphaël | Actualisation des résultats de vérification après les derniers changements. |
+| Émilien | Version 1.1.0, tag annoté et publication de la Release avec le JAR exécutable. |
+| Mathieu | Création de l'archive et remise sur Moodle. |
+
+### Planning de livraison du 4 décembre
+
+| Horaire | Action | Responsable |
+|---|---|---|
+| Avant 20 h | Finalisation des contributions et ouverture des PR | Toute l'équipe |
+| 20 h - 20 h 30 | Fusion des dernières PR | Ahmed |
+| 20 h 30 - 21 h | Version 1.1.0, tag et Release | Émilien |
+| 21 h - 21 h 30 | Vérification depuis un clone neuf et du JAR téléchargé | Ahmed |
+| 21 h 30 - 22 h | Création de l'archive et remise Moodle | Mathieu |
+| 22 h - minuit | Marge de sécurité | Toute l'équipe |
+
+### Clôture
+
+L'itération de développement est terminée pour les fonctionnalités
+prévues. La livraison reste conditionnée à l'intégration des
+dernières corrections, à la publication de la Release v1.1.0
+et aux vérifications finales.
+
+L'archive TaskFlow_MP2_Equipe07.zip devra correspondre exactement
+au tag v1.1.0.
