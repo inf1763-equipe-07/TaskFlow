@@ -274,3 +274,40 @@ Travaux restant à compléter :
 - Vérification des fonctionnalités d'export Excel.
 - Confirmation de l'absence de messages Log4j dans la console lors d'un export.
 - Construction et vérification du JAR final en version 1.1.0.
+
+### Bilan au 4 décembre 2026
+
+Travaux terminés :
+
+- Export Excel US-15 et US-16 intégré et vérifié
+  (PR #139 et #138).
+- Export nominal, liste vide et échec d'export conformes
+  aux scénarios 5 à 7 de docs/verification.md.
+- Pont Log4j vers SLF4J validé : aucun message Log4j
+  ni Apache POI dans la console pendant un export,
+  contre 17 lignes DEBUG avant la PR #107.
+- Non-régression sur main : 20 OK, 0 KO,
+  selon les vérifications d'Ahmed sur le commit f055e83.
+- Résultats documentés dans docs/verification.md (PR #149).
+
+Travaux restant à compléter :
+
+- Intégration de la correction de journalisation
+  des exceptions (PR #148).
+- Construction et vérification du JAR final 1.1.0.
+- Vérification du JAR téléchargé depuis la Release
+  v1.1.0 (scénario 4 de docs/verification.md).
+
+### Vérification complémentaire du 4 décembre 2026
+
+Environnement : Windows, Git Bash, OpenJDK 21.0.13.1.
+
+- Construction Maven : BUILD SUCCESS.
+- Compilation : 29 fichiers sources.
+- Temps de construction : 19,280 secondes.
+- Génération du JAR exécutable avec Maven Shade : réussie.
+- Non-régression avec le JAR : 19 OK, 0 KO, 1 ignoré.
+- Le scénario du fichier illisible est ignoré sous Windows
+  en raison du comportement de chmod 000.
+
+Vérification réalisée par Sofiane sur la base du commit 51c5c06.
