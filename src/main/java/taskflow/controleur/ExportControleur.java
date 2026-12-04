@@ -1,0 +1,42 @@
+package taskflow.controleur;
+ 
+import java.io.IOException;
+import java.io.UncheckedIOException;
+import java.nio.file.Path;
+ 
+import taskflow.modele.TacheService;
+import taskflow.persistance.ExportExcel;
+import taskflow.vue.ExportVue;
+ 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+ 
+public class ExportControleur {
+ 
+    private static final Logger logger = LoggerFactory.getLogger(ExportControleur.class);
+ 
+    private static final Path DOSSIER_EXPORT = Path.of("export");
+ 
+    private final TacheService service;
+    private final ExportVue vue;
+ 
+    public ExportControleur(TacheService service, ExportVue vue) {
+        this.service = service;
+        this.vue = vue;
+    }
+ 
+    public void executer() {
+        if (!vue.demanderConfirmation()) {
+            logger.info("Export Excel annulé.");
+            return;
+        }
+        String nom = vue.demanderNom();
+        try {
+            Path fichier = ExportExcel.exporter(service.lister(), DOSSIER_EXPORT, nom);
+            vue.afficherSucces(fichier);
+            logger.info("Export Excel réussi : {} tâche(s) exportée(s).", service.lister().size());
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+}

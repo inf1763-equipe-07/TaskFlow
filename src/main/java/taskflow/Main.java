@@ -30,6 +30,8 @@ import taskflow.vue.DemarrageVue;
 import taskflow.vue.EcheanceVue;
 import taskflow.vue.ModifierPrioriteVue;
 import taskflow.vue.SauvegardeVue;
+import taskflow.vue.ExportVue;
+import taskflow.controleur.ExportControleur;
 import taskflow.vue.TerminerVue;
 
 /**
@@ -152,9 +154,13 @@ public class Main {
                 "Sauvegarder les tâches",
                 sauvegarderAction::sauvegarder));
 
-        logger.info(
-                "Menu TaskFlow initialisé avec {} entrées.",
-                entrees.size());
+        ExportVue exportVue = new ExportVue(console);
+
+        ExportControleur exportControleur = new ExportControleur(service, exportVue);
+
+        entrees.add(new Entree("Exporter en .xlsx", exportControleur::executer));
+        
+        logger.info("Menu TaskFlow initialisé avec {} entrées.",entrees.size());
 
         new MenuControleur(console, entrees).lancer();
 
