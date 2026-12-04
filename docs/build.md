@@ -70,6 +70,40 @@ sont fixées explicitement.
 
 Le BOM Log4j permet d'aligner les versions de ses composants.
 
+### Justification des versions — SemVer (§5.4)
+
+La gestion sémantique des versions repose sur le format MAJOR.MINOR.PATCH :
+
+- MAJOR : changements potentiellement incompatibles avec les versions précédentes.
+- MINOR : ajout de fonctionnalités rétrocompatibles.
+- PATCH : correction d'anomalies sans rupture de compatibilité.
+
+Les versions retenues correspondent aux dernières versions stables
+disponibles au lancement du mini-projet, le 25 novembre 2026.
+
+| Bibliothèque | Version | Justification |
+|---|---|---|
+| Logback | 1.6.8 | Version stable du 19 novembre 2026. Version corrective de la branche 1.6, compatible avec SLF4J 2.0 et Java 21. |
+| Apache POI | 6.0.0 | Version majeure stable du 22 octobre 2026. Elle introduit des changements potentiellement incompatibles avec la branche 5.x et nécessite Java 17 au minimum. Notre JDK 21 satisfait cette exigence. |
+| Log4j | 2.26.1 | Version corrective stable publiée en juin 2026, intégrant des corrections de la version 2.26.0. Le BOM garantit l'alignement de ses composants. |
+
+Maven Central affiche 3.0.0-beta2 comme version la plus récente de log4j-to-slf4j. Cependant, le suffixe beta indique une préversion. Nous retenons donc 2.26.1, dernière version stable au lancement du mini-projet, conformément à la section 5.4 de l'énoncé.
+
+Les versions sont fixées explicitement dans le pom.xml pour garantir
+la reproductibilité de la construction et éviter les mises à jour
+automatiques potentiellement incompatibles.
+
+Aucune dépendance SNAPSHOT, alpha, beta ou RC n'est utilisée.
+Toute future mise à jour devra être suivie de vérifications de non-régression.
+
+Sources officielles :
+
+- [Semantic Versioning 2.0.0](https://semver.org/lang/fr/)
+- [Logback - Release notes](https://logback.qos.ch/news.html)
+- [Apache POI - History of Changes](https://poi.apache.org/changes.html)
+- [Apache POI - Versioning](https://poi.apache.org/versioning.html)
+- [Apache Log4j - Release notes](https://logging.apache.org/log4j/2.x/release-notes.html)
+
 ### Arbre des dépendances
 
 Commande exécutée :
@@ -122,8 +156,17 @@ vers SLF4J, puis vers Logback.
 L'arbre des dépendances ne contient ni log4j-core
 ni log4j-slf4j2-impl.
 
-La validation à l'exécution reste à effectuer lors
-de l'intégration de la journalisation et de l'export Excel.
+### Journalisation Log4j et SLF4J
+
+Apache POI utilise l'API Log4j (`log4j-api`) pour ses propres journaux.
+
+Sans pont, Log4j ne trouve aucune implémentation et affiche un message dans la console.
+
+La dépendance `log4j-to-slf4j` redirige les journaux Log4j vers SLF4J, puis vers Logback. L'application utilise ainsi une seule implémentation de journalisation.
+
+Avec `logback.xml`, configuré avec un appender fichier seulement et le niveau INFO, les journaux ne s'affichent pas dans la console.
+
+La validation avec le JAR doit confirmer que les messages d'Apache POI arrivent bien dans Logback.
 
 ## 6. Plugins Maven
 
@@ -221,4 +264,3 @@ Travaux restant à compléter :
 - Comparaison de la taille des JAR.
 - Validation de la journalisation et du pont Log4j.
 - Vérification des fonctionnalités d'export Excel.
-- Justification finale des versions des bibliothèques.
