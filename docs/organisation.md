@@ -812,10 +812,12 @@ En tant qu'utilisateur, je veux être averti si le fichier de données est illis
 
 ### US-15 — Exporter un fichier de sauvegarde en .xlsx
 
-**Priorité :** P3 — Normale  
+**Priorité :** P1 — Élevée
 **Estimation :** 3 points — estimation initiale du backlog ;
 
 **Responsable :** Émilien 
+
+Issue #88 - PR #139
 
 #### Récit utilisateur
 
@@ -823,8 +825,8 @@ En tant qu'utilisateur, je veux exporter mes données afin de les partager avec 
 
 #### Critères d'acceptation
 
-- [ ] CA1 : Le fichier contient une ligne d'en-tête, puis une ligne par tâche, avec une colonne par information: identifiant, titre, priorité, échéance et statut
-- [ ] CA2 : Le nom du fichier est saisi par l'utilisateur ou prend une valeur par défaut documentée
+- [X] CA1 : Le fichier contient une ligne d'en-tête, puis une ligne par tâche, avec une colonne par information: identifiant, titre, priorité, échéance et statut
+- [X] CA2 : Le nom du fichier est saisi par l'utilisateur ou prend une valeur par défaut documentée
 
 #### Dépendances
 
@@ -834,15 +836,17 @@ En tant qu'utilisateur, je veux exporter mes données afin de les partager avec 
 
 - Créer un fichier de sauvegarde avec l'aide de TaskFlow
 - Choisir l'option 7. Exporter en .xlsx dans la console
-- Si aucun nom n'est choisi, l'application donne le nom "tâches_*date_présente*" au fichier
+- Si aucun nom n'est choisi, l'application donne le nom "tâches_AAAA-MM-JJ_HH-mm-ss.xlsx" au fichier
 - Le fichier d'exportation est présent dans le dossier "export"
 
 ### US-16 — Exporter un fichier de sauvegarde en .xlsx avec cas spéciaux
 
 **Priorité :** P3 — Normale  
-**Estimation :** 1 points
+**Estimation :** 1 point
 
 **Responsable :** Émilien  
+
+Issue #89 - PR #138
 
 #### Récit utilisateur
 
@@ -850,9 +854,9 @@ En tant qu'utilisateur, je veux exporter le fichier d'un collègue même si le f
 
 #### Critères d'acceptation
 
-- [ ] CA1 : Une tâche sans échéance produit une cellule vide
-- [ ] CA2 : Le comportement avec une liste vide est défini et documenté
-- [ ] CA3 : Un export impossible affiche un message clair, est journalisé et n'annonce pas un export réussi
+- [X] CA1 : Une tâche sans échéance produit une cellule vide
+- [X] CA2 : Le comportement avec une liste vide est défini et documenté
+- [X] CA3 : Un export impossible affiche un message clair, est journalisé et n'annonce pas un export réussi
 
 #### Dépendances
 
@@ -860,9 +864,9 @@ En tant qu'utilisateur, je veux exporter le fichier d'un collègue même si le f
 
 #### Vérification
 
-- Exporter un fichier vide, le système retourne un message "Aucunes tâches à exporter"
+- Exporter un fichier vide, le système retourne un message "Aucune tâche à exporter"
 - Exporter un fichier avec une échéance vide, le système exporte les tâches et les échéances vides sont remplacées par un cellule vide
-- Une erreur survient lors de l'exportation, un message clair s'affiche, elle est journalisée dans les logs et aucun fichier d'exportation n'est créer
+- Une erreur survient lors de l'exportation, un message "Erreur: impossible d'exporte les tâches" est affiché à la console, elle est journalisée dans les logs et aucun fichier d'exportation n'est créer
 
 ---
 
