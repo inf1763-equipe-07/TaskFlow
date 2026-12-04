@@ -9,4 +9,5 @@ data/
 target/
 
 # Fichiers de journalisation
+Sauvegarde.txt
 logs/

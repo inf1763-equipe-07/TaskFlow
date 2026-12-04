@@ -985,3 +985,42 @@ Ordre du jour :
 - Fixer une échéance collective de finalisation,
   de vérification et de remise du projet.
 
+
+## 16. Suivi du 3 décembre 2026 — Finalisation du MP2
+
+### Bilan d'avancement
+
+- Volet A : les dix refactorings sont fusionnés.
+- Volet B : migration Maven terminée (PR #101 et #125).
+- Volet C : journalisation validée et fusionnée (PR #107).
+- Justification SemVer terminée (PR #136 et #137).
+- Volet D : configuration du JAR exécutable terminée (PR #128).
+- Non-régression : 20 OK, 0 KO après intégration de la journalisation, selon les tests d'Ahmed.
+- US-15 et US-16 : export Excel en cours de finalisation (PR #139 et #138).
+
+### Travaux restants
+
+| Responsable | Actions |
+|---|---|
+| Sofiane | Coordination finale et actualisation de build.md et iterations.md. |
+| Ahmed | Revue et intégration des PR d'export Excel. |
+| Marc-Raphaël | Contrôle qualité final et mise à jour de verification.md. |
+| Mathieu | Finalisation du README, préparation de l'archive et remise Moodle. |
+| Émilien | Finalisation des US-15 et US-16, organisation.md, version 1.1.0, tag et Release GitHub. |
+
+### Ordre de finalisation
+
+1. Finaliser et intégrer les deux PR d'export Excel.
+2. Compléter les vérifications et la documentation.
+3. Passer la version Maven à 1.1.0 dans un commit dédié.
+4. Créer et pousser le tag annoté v1.1.0.
+5. Publier la Release GitHub avec le JAR exécutable.
+6. Vérifier le clone neuf et le JAR téléchargé depuis la Release.
+7. Produire l'archive TaskFlow_MP2_Equipe07.zip à partir du tag.
+8. Effectuer la remise sur Moodle.
+
+### Conditions de livraison
+
+Les neuf catégories de vérification exigées par la section 8 de l'énoncé doivent être couvertes et leurs résultats documentés.
+
+Les contributions de chaque membre doivent être identifiables dans les Issues, les PR et la documentation.
