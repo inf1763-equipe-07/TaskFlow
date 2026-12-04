@@ -1,6 +1,6 @@
 # TaskFlow
 
-Application Java en console pour gérer une liste de tâches. Projet de l'équipe 07, cours INF1763 (UQO), automne 2026, mini-projets 1 et 2 (version 1.1.0).
+Application Java en console pour gérer une liste de tâches. Projet de l'équipe 07, cours INF1763 (UQO), automne 2026. La version 1.1.0, livrée au mini-projet 2, ajoute à la version 1.0.0 du mini-projet 1 l'export Excel, le journal et la construction avec Maven.
 
 ## Équipe
 
@@ -22,11 +22,10 @@ Application Java en console pour gérer une liste de tâches. Projet de l'équip
 - modifier la priorité d'une tâche existante ;
 - attribuer, modifier ou retirer l'échéance d'une tâche existante ;
 - sauvegarder les tâches dans un fichier ;
-- exporter les tâches dans un fichier Excel (.xlsx);
+- exporter les tâches dans un fichier Excel (.xlsx) ;
 - signaler un échec de sauvegarde, sans jamais annoncer une fausse réussite ;
 - recharger les tâches au démarrage ;
-- exporter les tâches dans un classeur Excel (en cours d'intégration, voir Export Excel) ;
-- tenir un journal de ce que fait l'application (en cours d'intégration, voir Journalisation).
+- tenir un journal de ce que fait l'application.
 
 ## Prérequis
 
@@ -67,9 +66,11 @@ Remarques :
 
 ## Installer la version 1.1.0
 
-La version 1.1.0 se télécharge depuis la [Release v1.1.0](https://github.com/inf1763-equipe-07/TaskFlow/releases/tag/v1.1.0), sous la forme d'un seul fichier JAR qui contient ses bibliothèques. Il suffit de Java 21 : on lance le JAR avec `java -jar taskflow-1.1.0-all.jar`, depuis le dossier où l'on veut garder le fichier de données (voir Fichier de données).
+La [Release v1.1.0](https://github.com/inf1763-equipe-07/TaskFlow/releases/tag/v1.1.0) fournit le JAR exécutable `taskflow-1.1.0-all.jar` ; le lien est actif dès la publication de la Release. Ce JAR contient ses bibliothèques : il suffit de Java 21, sans Maven. On le lance depuis le dossier où l'on veut garder ses données (voir Fichier de données) :
 
-> **À confirmer avant publication :** la Release v1.1.0 n'est pas encore publiée. Le lien, le nom du JAR et le lancement avec seulement Java restent à vérifier sur le JAR téléchargé.
+```
+java -jar taskflow-1.1.0-all.jar
+```
 
 ## Exemple d'utilisation
 
@@ -144,7 +145,7 @@ Exemple :
 
 Un fichier d'exemple, avec des données fictives, est fourni dans [`donnees-test/exemple.txt`](donnees-test/exemple.txt).
 
-Les fichiers créés par la version 1.0.0 sont relus et réécrits sans perte, avec le JAR comme avec `java -cp`, sous Windows comme sous Linux. Un tel fichier, avec des données fictives, est fourni dans [`verification/donnees/compatibilite-01-aller-retour.txt`](verification/donnees/compatibilite-01-aller-retour.txt) : les scénarios `compatibilite-01-aller-retour` et `compatibilite-02-fichier-vide` le vérifient, avec leurs résultats dans [`docs/verification.md`](docs/verification.md) et la [revue de la PR #122](https://github.com/inf1763-equipe-07/TaskFlow/pull/122).
+Les fichiers créés par la version 1.0.0 sont relus et réécrits sans perte par la version 1.1.0, sous Windows comme sous Linux. Un tel fichier, avec des données fictives, est fourni dans [`verification/donnees/compatibilite-01-aller-retour.txt`](verification/donnees/compatibilite-01-aller-retour.txt) : les scénarios `compatibilite-01-aller-retour` et `compatibilite-02-fichier-vide` le vérifient, avec leurs résultats dans [`docs/verification.md`](docs/verification.md) et la [revue de la PR #122](https://github.com/inf1763-equipe-07/TaskFlow/pull/122).
 
 ## Sauvegarde et rechargement
 
@@ -172,29 +173,26 @@ En mode `--demo`, le fichier n'est pas lu : une sauvegarde remplace alors son co
 
 ## Export Excel
 
-> **À confirmer avant publication :** l'export est en cours d'intégration (PR #139 et #138, non fusionnées, qui remplacent #106 et #104, fermées). Cette section décrit le comportement de la PR #138, qui complète #139 avec la cellule vide et le message d'échec ; elle doit être revérifiée après la fusion. Dans ces PR, l'échec d'un export n'est pas encore journalisé.
+L'entrée 7 « Exporter en .xlsx » écrit toutes les tâches en mémoire dans un classeur Excel :
 
-L'entrée « Exporter en .xlsx » du menu écrit les tâches dans un classeur Excel :
+- S'il n'y a aucune tâche, le programme affiche « Aucune tâche à exporter. », sans rien demander, et aucun fichier n'est créé.
+- Sinon, il demande une confirmation (1 = Oui, 0 = Annuler) ; une autre réponse affiche « Réponse invalide : tapez 1 ou 0. », puis la question est reposée. `0` revient au menu sans rien créer.
+- Il demande ensuite un nom de fichier. Si on appuie sur Entrée sans nom, le fichier s'appelle `taches_AAAA-MM-JJ_HH-mm-ss.xlsx`, avec la date et l'heure de l'export. L'extension `.xlsx` est ajoutée si elle manque, et les caractères interdits dans un nom de fichier (`\ / : * ? " < > |`) sont retirés.
+- Le fichier est créé dans le dossier `export/` du dossier de lancement, créé au besoin, quel que soit le chemin du fichier de données.
+- La feuille « Tâches » contient une ligne d'en-tête, puis une ligne par tâche, avec cinq colonnes : ID, Titre, Priorité, Échéance, Statut. La priorité et le statut sont écrits comme à l'écran (`Élevée`, `À faire`…).
+- Une tâche sans échéance produit une cellule vide dans la colonne Échéance.
+- Si l'export réussit, le programme affiche « Tâches exportées dans » suivi du chemin du fichier.
+- Si l'écriture échoue (dossier inaccessible, fichier ouvert dans Excel…), le programme affiche « Erreur : impossible d'exporter les tâches dans le dossier export. Vérifiez que ce dossier est accessible et que le fichier n'est pas ouvert dans Excel. », jamais un message de réussite. L'échec est journalisé (ERROR) et le menu continue.
 
-- le programme demande une confirmation, puis le nom du fichier ; l'extension `.xlsx` est ajoutée et les caractères interdits dans un nom de fichier (`\ / : * ? " < > |`) sont retirés ;
-- sans nom (Entrée), le fichier s'appelle `taches_AAAA-MM-JJ_HH-mm-ss.xlsx`, avec la date et l'heure de l'export ;
-- le classeur est écrit dans le dossier `export/` du dossier de lancement, créé au besoin ;
-- la feuille « Tâches » contient une ligne d'en-tête (ID, Titre, Priorité, Échéance, Statut), puis une ligne par tâche ; la priorité et le statut utilisent les noms internes (`ELEVEE`, `A_FAIRE`…) et une tâche sans échéance laisse la cellule vide ;
-- avec une liste vide, le programme affiche « Aucune tâche à exporter. », sans rien demander, et ne crée aucun fichier ;
-- si l'export réussit, il affiche « Exporté vers » suivi du chemin complet du fichier ;
-- si l'export échoue, par exemple parce que le fichier est déjà ouvert dans Excel sous Windows, il affiche « Exportation impossible : » suivi de la raison, sans message de réussite.
-
-## Journalisation
-
-> **À confirmer avant publication :** la journalisation est en cours d'intégration (PR #107, non fusionnée). Cette section décrit la configuration prévue dans cette PR et les exigences de l'énoncé. Après la fusion, il faudra vérifier que le journal ne s'affiche pas dans la console et que les messages destinés à l'utilisateur restent inchangés (`verification/rejouer.sh --jar`).
+## Journal
 
 TaskFlow tient un journal pour comprendre un problème après coup :
 
-- il est écrit dans `logs/taskflow.log`, dans le dossier de lancement ; Git ignore le dossier `logs/` ;
-- chaque jour, le journal de la veille est renommé `logs/taskflow-AAAA-MM-JJ.log` ; les 30 derniers jours sont conservés ;
-- chaque ligne, en UTF-8, donne la date et l'heure, le fil d'exécution, le niveau, la classe et le message, par exemple `2026-12-03 10:15:02.418 [main] INFO  taskflow.modele.TacheService - …` ;
-- `INFO` signale le démarrage, l'arrêt, les tâches chargées, les sauvegardes et les exports réussis ; `WARN`, une saisie refusée, un identifiant inconnu ou une tâche déjà terminée ; `ERROR`, un fichier illisible ou mal formé et l'échec d'une sauvegarde ou d'un export ;
-- le journal contient les identifiants des tâches, jamais leur contenu complet ni de donnée personnelle ;
+- il est écrit dans `logs/taskflow.log`, dans le dossier de lancement, créé au besoin ; Git ignore le dossier `logs/` ;
+- chaque jour, le journal de la veille est renommé `logs/taskflow-AAAA-MM-JJ.log` ; les archives des 30 derniers jours sont conservées, les plus anciennes sont supprimées ;
+- chaque ligne, en UTF-8, donne la date et l'heure, le fil d'exécution, le niveau, la classe et le message, par exemple `2026-12-04 10:15:02.418 [main] INFO  taskflow.Main - Démarrage de l'application TaskFlow.` ;
+- `INFO` signale le démarrage et l'arrêt, le nombre de tâches chargées, les sauvegardes et les exports réussis, et chaque tâche ajoutée ou modifiée ; `WARN`, une saisie refusée, un identifiant inconnu ou une tâche déjà terminée ; `ERROR`, un fichier illisible, une ligne mal formée et l'échec d'une sauvegarde ou d'un export ;
+- le journal contient les identifiants des tâches, jamais leur titre ;
 - le journal ne s'affiche pas dans la console : les messages destinés à l'utilisateur restent les mêmes.
 
 ## Architecture
@@ -204,26 +202,17 @@ Le code est dans `src/main/java/taskflow`, réparti en quatre paquets :
 - `modele` : les tâches et leurs règles (titre, priorité, échéance, identifiants) ;
 - `vue` : l'affichage et la saisie dans la console ;
 - `controleur` : le menu et l'enchaînement des actions ;
-- `persistance` : la lecture et l'écriture du fichier de données.
+- `persistance` : la lecture et l'écriture du fichier de données, et l'export Excel.
 
-`Main` crée et relie les objets, fait préparer le fichier de données par `DemarrageControleur`, puis lance le menu. Les règles détaillées sont dans [`CONTRIBUTING.md`](CONTRIBUTING.md).
+`Main` crée et relie les objets, fait préparer le fichier de données par `DemarrageControleur`, puis lance le menu. La configuration du journal est dans `src/main/resources/logback.xml`. Les règles détaillées sont dans [`CONTRIBUTING.md`](CONTRIBUTING.md).
 
-## Exportation Excel
- 
-- L'entrée 7 « Exporter en .xlsx » demande une confirmation (1 = Oui, 0 = Annuler), puis un nom de fichier.
-- Si on appuie sur Entrée sans nom, le fichier s'appelle `taches_AAAA-MM-JJ_HH-mm-ss.xlsx`. L'extension `.xlsx` est ajoutée si elle manque, et les caractères interdits dans un nom de fichier sont retirés.
-- Le fichier est créé dans le dossier `export/`, à côté de `Sauvegarde.txt`.
-- Colonnes : ID, Titre, Priorité, Échéance, Statut, avec une ligne d'en-tête puis une ligne par tâche.
-- Une tâche sans échéance produit une cellule vide dans la colonne Échéance.
-- S'il n'y a aucune tâche, le programme affiche « Aucune tâche à exporter. » et aucun fichier n'est créé.
-- Si l'écriture échoue (dossier inaccessible, fichier ouvert dans Excel…), le programme affiche « Erreur : impossible d'exporter les tâches… », jamais un message de réussite. L'échec est journalisé (ERROR) et le menu continue.
-
-## Limites connues
+## Limites et anomalies connues
 
 - Aucun avertissement n'apparaît en quittant : les changements non sauvegardés sont perdus.
 - On ne peut pas supprimer une tâche.
 - Un titre ne peut pas être `0`, puisque `0` annule l'ajout.
 - Le chemin du fichier est fixé au lancement et ne change pas pendant la session.
 - Si l'écriture est interrompue (disque plein, arrêt brutal), le fichier peut rester incomplet.
+- Un export remplace sans avertissement un fichier du même nom dans `export/`.
 - Au chargement, les lignes mal formées sont ignorées et le démarrage continue ; la sauvegarde suivante réécrit le fichier sans elles.
 - Si la lecture échoue pour une autre raison, par exemple un fichier qui n'est pas en UTF-8, un message s'affiche, mais le programme démarre avec une liste vide ; une sauvegarde remplace alors le fichier.
