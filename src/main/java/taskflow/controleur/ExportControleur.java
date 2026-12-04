@@ -40,7 +40,7 @@ public class ExportControleur {
             logger.info("Export Excel réussi : {} tâche(s) exportée(s).", service.lister().size());
         } catch (IOException e) {
             vue.afficherErreur(DOSSIER_EXPORT);
-            logger.error("Échec de l'export Excel ({}).", e.getClass().getSimpleName());
+            logger.error("Échec de l'export Excel dans le dossier {}.", DOSSIER_EXPORT, e);
         }
     }
 }
