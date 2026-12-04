@@ -799,8 +799,6 @@ En tant qu'utilisateur, je veux être averti si le fichier de données est illis
 - Vérifier que l'application interrompt son démarrage.
 - Comparer le fichier avant et après la tentative pour vérifier qu'il n'a pas été modifié.
 
----
-
 ### 9.3 Contrôle de cohérence du backlog
 
 - **14 récits distincts**, dans l’ordre US-01 à US-14, sans doublon ni numéro manquant.
@@ -809,3 +807,87 @@ En tant qu'utilisateur, je veux être averti si le fichier de données est illis
 - **Frontières** : priorité **à l’ajout** (US-02) / priorité **après ajout** (US-06) ; échéance **à l’ajout** (US-03) / échéance **après ajout** (US-07 à US-09) ; sauvegarde réussie (US-10) / échec (US-11) ; chargement normal (US-12) / fichier absent (US-13) / fichier invalide (US-14).
 - **Traçabilité** : une Issue par US et des liens vers PR, essais et commit intégré ; la date de fin de l’itération 2 reste à confirmer.
 - **État « Terminé »** : satisfaire les critères, vérifier, relire, fusionner et documenter ; aucun récit ne devient terminé par sa seule inscription au présent document.
+
+## 9.4 Mini-projet 2
+
+### US-15 — Exporter un fichier de sauvegarde en .xlsx
+
+**Priorité :** P1 — Élevée
+**Estimation :** 3 points — estimation initiale du backlog ;
+
+**Responsable :** Émilien 
+
+Issue #88 - PR #139
+
+#### Récit utilisateur
+
+En tant qu'utilisateur, je veux exporter mes données afin de les partager avec un collègue
+
+#### Critères d'acceptation
+
+- [X] CA1 : Le fichier contient une ligne d'en-tête, puis une ligne par tâche, avec une colonne par information: identifiant, titre, priorité, échéance et statut
+- [X] CA2 : Le nom du fichier est saisi par l'utilisateur ou prend une valeur par défaut documentée
+
+#### Dépendances
+
+- Aucune
+
+#### Vérification
+
+- Créer un fichier de sauvegarde avec l'aide de TaskFlow
+- Choisir l'option 7. Exporter en .xlsx dans la console
+- Si aucun nom n'est choisi, l'application donne le nom "tâches_AAAA-MM-JJ_HH-mm-ss.xlsx" au fichier
+- Le fichier d'exportation est présent dans le dossier "export"
+
+### US-16 — Exporter un fichier de sauvegarde en .xlsx avec cas spéciaux
+
+**Priorité :** P3 — Normale  
+**Estimation :** 1 point
+
+**Responsable :** Émilien  
+
+Issue #89 - PR #138
+
+#### Récit utilisateur
+
+En tant qu'utilisateur, je veux exporter le fichier d'un collègue même si le fichier est vide
+
+#### Critères d'acceptation
+
+- [X] CA1 : Une tâche sans échéance produit une cellule vide
+- [X] CA2 : Le comportement avec une liste vide est défini et documenté
+- [X] CA3 : Un export impossible affiche un message clair, est journalisé et n'annonce pas un export réussi
+
+#### Dépendances
+
+- Dépend de **US-15 — Exporter un fichier de sauvegarde en .xlsx**, car ce récit couvre les erreurs rencontrées lors de l'exportation.
+
+#### Vérification
+
+- Exporter un fichier vide, le système retourne un message "Aucune tâche à exporter"
+- Exporter un fichier avec une échéance vide, le système exporte les tâches et les échéances vides sont remplacées par un cellule vide
+- Une erreur survient lors de l'exportation, un message "Erreur: impossible d'exporte les tâches" est affiché à la console, elle est journalisée dans les logs et aucun fichier d'exportation n'est créer
+
+---
+
+
+#### 9.4.1 Refactoring
+
+1. Simplifier la méthode ajouter() dans AjoutControleur : La méthode ajouter() regroupe la saisie et la validation du titre, de la priorité et de l'échéance, ainsi que la création de la tâche. Cette concentration de traitements complique la lecture et la maintenance du code. Issue #90 PR #96
+2. Commentaires : Les commentaires inutiles ne servent pas à grand chose autre que prend de la place dans les classes, étant donné que le fonctionnement est documenté ailleurs. Issue #91 PR #102
+3. Extraire le parsing des lignes de sauvegarde : Améliorer la lisibilité et la maintenabilité du code en réalisant deux refactorisations dans le cadre de R3, sans modifier le comportement de l'application. Issue #145 PR #99
+4. Séparer les responsabilités de la méthode sauvegarder() dans FichierTacheRepository : La méthode sauvegarder() effectue deux opérations distinctes (préparer le contenu texte des tâches et écrire ce contenu dans le fichier). Ce mélange rend la méthode moins lisible et oblige à relire toute la méthode pour modifier seulement le format des données ou seulement l'écriture du fichier. Issue #93 PR #103
+5. Noms mystérieux dans le chargement (Rename) : Les noms mélangent l'anglais et le français, alors que le code de l'équipe est en français. isCorrupt laisse croire que le contenu du fichier est vérifié, alors que la méthode teste seulement le droit de lecture (canRead()). Un fichier mal formé n'est donc pas « corrompu » au sens de cette méthode : c'est trompeur pour la personne qui ajoutera la journalisation des erreurs (volet C). charger() et chargement() existent côte à côte dans la même classe : on ne devine pas lequel lit le fichier et lequel remplace les tâches. Ces méthodes seront déplacées vers la persistance (R8) : des noms clairs rendront ce déplacement plus facile à suivre et à relire. Issue #110 PR #111
+6. Valeurs magiques du format de fichier (constantes) : Le format du fichier (id;priorite;echeance;statut;titre) est défini par des valeurs écrites en dur, à plusieurs endroits. Si on change le séparateur à l'écriture et qu'on oublie la lecture, les fichiers sauvegardés ne se rechargent plus. Le 5 ne dit pas ce qu'il représente : le nombre de champs d'une ligne, titre compris. C'est ce nombre qui permet au titre de contenir des ; Issue #95 PR #118
+7. Supprimer la duplication du code d'affichage des tâches : Les deux classes répètent les mêmes instructions pour afficher l'identifiant, le titre, la priorité, l'échéance et le statut d'une tâche. Cette duplication augmente le risque d'incohérence et oblige à modifier plusieurs fichiers lorsqu'une évolution de l'affichage est nécessaire. Issue #97 PR #98
+8. Responsabilités mêlées (lecture du fichier dans le modèle (Move Function)) : TacheService (paquet modele) devrait seulement appliquer les règles sur les tâches. Il dépend ici de java.io, de java.nio et de la console. Il est impossible de changer le format du fichier ou un message affiché sans modifier le modèle. La lecture et l'écriture du même fichier sont dans deux classes différentes : l'écriture est dans FichierTacheRepository, la lecture dans TacheService. Le format est donc défini à deux endroits. FichierTacheRepository.charger() existe, mais elle ne sert à rien et peut induire en erreur. L'énoncé (§3.3) cite exactement ce cas : « l'interaction avec l'utilisateur, la gestion des tâches et la lecture ou l'écriture du fichier se trouvent dans des classes distinctes ». Issue #94 PR #117
+9. Démarrage mêlé à Main et à l'affichage (Extract Class) : Main devrait seulement créer et relier les objets. Il contient ici toute la logique du démarrage et écrit directement sur la console, ce qui contredit l'architecture MVC de CONTRIBUTING.md. La lecture du fichier affiche elle-même ses avertissements : on ne peut pas changer leur affichage, ni les journaliser (volet C), sans toucher à la persistance. C'est la séparation des responsabilités demandée par l'énoncé (§3.3) : interaction avec l'utilisateur, gestion des tâches et fichier dans des classes distinctes, avec un Extract Class fait à la main. Issue #119 PR #121
+10. Simplifier la gestion des échéances : La méthode gerer() vérifie l'identifiant, recherche la tâche, demande l'action, puis traite elle-même chaque action possible sur l'échéance. Le case "1" contient à lui seul la saisie de la date, un try/catch et deux affichages : on ne voit pas d'un coup d'œil les trois choix du switch définir, retirer, annuler). Toute évolution de la définition d'une échéance, par exemple la journalisation d'une date refusée prévue au volet C, oblige à modifier cette longue méthode. Issue #92 PR #113
+
+#### 9.4.2 Contributions
+
+- Sofiane : R1 (#96) et R7 (#98) ; volet B, migration Maven (#101, #125) ; justification SemVer (#136, #137) ; comptes rendus et suivi (#87, #112, #140).
+- Ahmed : R5 (#111), R6 (#118), R8 (#117) et R9 (#121) ; volet A, filet de sécurité (#109, #124) et refactoring.md (#123) ; volet D, JAR exécutable (#128) ; vérifications (#134) ; intégration et revue des PR.
+- Marc-Raphaël : R3 (#99) ; volet C, journalisation SLF4J/Logback et pont Log4j (#107) ; contrôle qualité indépendant (verification.md).
+- Mathieu : R4 (#103) et R10 (#113) ; volet A, script rejouer.sh et scénarios d'échéance (#114, #120, #115) ; volet B, compatibilité des données v1.0.0 (#122) ; README (#142) ; remise Moodle.
+- Émilien : R2 (#102) ; volet C, export Excel US-15 (#139) et US-16 (#138) ; organisation.md (#141) ; volet D, version 1.1.0, étiquette et release.
