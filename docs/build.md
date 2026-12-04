@@ -156,8 +156,17 @@ vers SLF4J, puis vers Logback.
 L'arbre des dépendances ne contient ni log4j-core
 ni log4j-slf4j2-impl.
 
-La validation à l'exécution reste à effectuer lors
-de l'intégration de la journalisation et de l'export Excel.
+### Journalisation Log4j et SLF4J
+
+Apache POI utilise l'API Log4j (`log4j-api`) pour ses propres journaux.
+
+Sans pont, Log4j ne trouve aucune implémentation et affiche un message dans la console.
+
+La dépendance `log4j-to-slf4j` redirige les journaux Log4j vers SLF4J, puis vers Logback. L'application utilise ainsi une seule implémentation de journalisation.
+
+Avec `logback.xml`, configuré avec un appender fichier seulement et le niveau INFO, les journaux ne s'affichent pas dans la console.
+
+La validation avec le JAR doit confirmer que les messages d'Apache POI arrivent bien dans Logback.
 
 ## 6. Plugins Maven
 

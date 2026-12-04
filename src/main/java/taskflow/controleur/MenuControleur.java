@@ -4,9 +4,15 @@ import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.OptionalInt;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import taskflow.vue.Console;
 
 public class MenuControleur {
+
+    private static final Logger logger =
+            LoggerFactory.getLogger(MenuControleur.class);
 
     /** Une entrée du menu : le texte à afficher et le travail à exécuter quand on la choisit. */
     public record Entree(String libelle, Runnable action) {
@@ -27,6 +33,7 @@ public class MenuControleur {
                 afficherMenu();
                 OptionalInt choix = console.lireEntier("Votre choix : ");
                 if (choix.isEmpty() || choix.getAsInt() < 0 || choix.getAsInt() > entrees.size()) {
+                    logger.warn("Choix de menu invalide refusé.");
                     console.afficherErreur("choix invalide. Entrez un des numéros du menu.");
                 } else if (choix.getAsInt() == 0) {
                     continuer = false;
@@ -35,7 +42,7 @@ public class MenuControleur {
                 }
             }
         } catch (NoSuchElementException e) {
-        
+
         }
         console.afficher("");
         console.afficher("Fermeture de TaskFlow.");
