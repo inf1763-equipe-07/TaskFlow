@@ -168,9 +168,9 @@ Le code est dans `src/main/java/taskflow`, réparti en quatre paquets :
 - Si on appuie sur Entrée sans nom, le fichier s'appelle `taches_AAAA-MM-JJ_HH-mm-ss.xlsx`. L'extension `.xlsx` est ajoutée si elle manque, et les caractères interdits dans un nom de fichier sont retirés.
 - Le fichier est créé dans le dossier `export/`, à côté de `Sauvegarde.txt`.
 - Colonnes : ID, Titre, Priorité, Échéance, Statut, avec une ligne d'en-tête puis une ligne par tâche.
-- Une tâche sans échéance crée une cellue vide dans le fichier d'exportation
-- L'exportation d'un fichier de sauvegarde vide affiche un message "Aucun fichier à exporter" dans la console et aucun fichier d'export n'est créé
-- Si une erreur survient lors de l'exportation, une erreur est affichée dans la console, est journalisée dans les logs et aucune exportation n'est effectuée
+- Une tâche sans échéance produit une cellule vide dans la colonne Échéance.
+- S'il n'y a aucune tâche, le programme affiche « Aucune tâche à exporter. » et aucun fichier n'est créé.
+- Si l'écriture échoue (dossier inaccessible, fichier ouvert dans Excel…), le programme affiche « Erreur : impossible d'exporter les tâches… », jamais un message de réussite. L'échec est journalisé (ERROR) et le menu continue.
 
 ## Limites connues
 
