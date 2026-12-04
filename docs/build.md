@@ -258,9 +258,19 @@ Phase 2 :
 - Déplacement des sources : c167827
 - Adoption de la structure standard Maven : 66ef835
 
+### Bilan au 3 décembre 2026
+
+Travaux terminés :
+
+- Validation du JAR exécutable (PR #128).
+- Comparaison des tailles : JAR standard de 38 Ko et JAR autonome de 21 Mo (PR #128).
+- Justification des versions selon SemVer (PR #136 et #137).
+- Validation de la journalisation SLF4J et Logback (PR #107).
+- Validation du pont Log4j vers SLF4J.
+- Non-régression après intégration de la journalisation : 20 OK, 0 KO, selon les vérifications d'Ahmed sur le commit 6c030ff.
+
 Travaux restant à compléter :
 
-- Validation du JAR exécutable.
-- Comparaison de la taille des JAR.
-- Validation de la journalisation et du pont Log4j.
 - Vérification des fonctionnalités d'export Excel.
+- Confirmation de l'absence de messages Log4j dans la console lors d'un export.
+- Construction et vérification du JAR final en version 1.1.0.
