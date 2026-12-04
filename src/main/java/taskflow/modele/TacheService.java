@@ -90,9 +90,7 @@ public class TacheService {
         try {
             return Priorite.depuisLibelle(saisie);
         } catch (SaisieInvalideException e) {
-            logger.warn(
-                    "Priorité invalide saisie : {}.",
-                    saisie);
+          logger.warn("Priorité invalide refusée.");
             throw e;
         }
     }
@@ -105,9 +103,7 @@ public class TacheService {
         }
 
         if (!saisie.matches("\\d{4}-\\d{2}-\\d{2}")) {
-            logger.warn(
-                    "Format de date invalide : {}.",
-                    saisie);
+            logger.warn("Date refusée : format invalide.");
 
             throw new SaisieInvalideException(
                     "La date doit respecter le format AAAA-MM-JJ.");
@@ -116,9 +112,7 @@ public class TacheService {
         try {
             return LocalDate.parse(saisie);
         } catch (DateTimeParseException e) {
-            logger.warn(
-                    "Date inexistante saisie : {}.",
-                    saisie);
+            logger.warn("Date refusée : date inexistante.");
 
             throw new SaisieInvalideException(
                     "La date indiquée n'existe pas dans le calendrier.");

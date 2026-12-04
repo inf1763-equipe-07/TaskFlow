@@ -171,10 +171,7 @@ public class FichierTacheRepository implements TacheRepository {
 
                 lignesIgnorees.add(message);
 
-                logger.error(
-                        "Ligne {} ignorée : {}",
-                        i + 1,
-                        e.getMessage());
+             logger.error("Ligne {} ignorée : ligne mal formée.", i + 1);
             }
         }
 
