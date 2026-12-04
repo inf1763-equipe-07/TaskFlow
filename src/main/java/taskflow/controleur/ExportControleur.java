@@ -1,7 +1,6 @@
 package taskflow.controleur;
  
 import java.io.IOException;
-import java.io.UncheckedIOException;
 import java.nio.file.Path;
  
 import taskflow.modele.TacheService;
@@ -26,6 +25,10 @@ public class ExportControleur {
     }
  
     public void executer() {
+        if (service.lister().isEmpty()) {
+            vue.afficherAucuneTache();
+            return;
+        }
         if (!vue.demanderConfirmation()) {
             logger.info("Export Excel annulé.");
             return;
@@ -36,7 +39,8 @@ public class ExportControleur {
             vue.afficherSucces(fichier);
             logger.info("Export Excel réussi : {} tâche(s) exportée(s).", service.lister().size());
         } catch (IOException e) {
-            throw new UncheckedIOException(e);
+            vue.afficherErreur(DOSSIER_EXPORT);
+            logger.error("Échec de l'export Excel ({}).", e.getClass().getSimpleName());
         }
     }
 }

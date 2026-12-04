@@ -27,4 +27,13 @@ public class ExportVue {
     public void afficherSucces(Path fichier) {
         console.afficher("Tâches exportées dans " + fichier + ".");
     }
+    
+    public void afficherAucuneTache() {
+    console.afficher("Aucune tâche à exporter.");
+    }
+     
+    public void afficherErreur(Path dossier) {
+        console.afficherErreur("impossible d'exporter les tâches dans le dossier " + dossier
+                + ". Vérifiez que ce dossier est accessible et que le fichier n'est pas ouvert dans Excel.");
+    }
 }
