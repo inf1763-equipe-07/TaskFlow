@@ -41,14 +41,14 @@ Linux, macOS ou Git Bash :
 
 ```
 ./mvnw clean package
-java -jar target/taskflow-1.1.0-SNAPSHOT-all.jar
+java -jar target/taskflow-1.1.0-all.jar
 ```
 
 PowerShell :
 
 ```
 .\mvnw.cmd clean package
-java -jar target\taskflow-1.1.0-SNAPSHOT-all.jar
+java -jar target\taskflow-1.1.0-all.jar
 ```
 
 `./mvnw clean package` produit deux JAR dans `target/` : `taskflow-<version>.jar` (nos classes seulement) et **`taskflow-<version>-all.jar`**, le JAR exécutable, qui contient aussi toutes les bibliothèques. C'est lui qu'on lance, et lui seul suffit sur un poste qui n'a que Java 21. À la livraison, la version passe de `1.1.0-SNAPSHOT` à `1.1.0` : le fichier s'appelle alors `taskflow-1.1.0-all.jar`.
