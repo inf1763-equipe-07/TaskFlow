@@ -11,7 +11,7 @@ personnelle de chaque membre de l'équipe.
 
 - groupId : ca.inf1763.equipe07
 - artifactId : taskflow
-- version : 1.1.0-SNAPSHOT
+- version : 1.1.0
 - packaging : jar
 - Java : 21
 - Encodage : UTF-8
