@@ -56,7 +56,7 @@ java -jar target\taskflow-1.1.0-SNAPSHOT-all.jar
 Deux options peuvent s'ajouter au lancement, seules ou ensemble :
 
 - `--demo` démarre avec deux tâches de test, les mêmes que dans `donnees-test/exemple.txt`, sans lire le fichier de données ;
-- un chemin, par exemple `java -jar target/taskflow-1.1.0-SNAPSHOT-all.jar essai.txt`, lit et sauvegarde ce fichier au lieu de `Sauvegarde.txt`.
+- un chemin, par exemple `java -jar target/taskflow-1.1.0-all.jar essai.txt`, lit et sauvegarde ce fichier au lieu de `Sauvegarde.txt`.
 
 Remarques :
 
