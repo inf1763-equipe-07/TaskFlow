@@ -51,7 +51,7 @@ PowerShell :
 java -jar target\taskflow-1.1.0-all.jar
 ```
 
-`./mvnw clean package` produit deux JAR dans `target/` : `taskflow-<version>.jar` (nos classes seulement) et **`taskflow-<version>-all.jar`**, le JAR exécutable, qui contient aussi toutes les bibliothèques. C'est lui qu'on lance, et lui seul suffit sur un poste qui n'a que Java 21. À la livraison, la version passe de `1.1.0-SNAPSHOT` à `1.1.0` : le fichier s'appelle alors `taskflow-1.1.0-all.jar`.
+`./mvnw clean package` produit deux JAR dans `target/` : `taskflow-<version>.jar` (nos classes seulement) et **`taskflow-<version>-all.jar`**, le JAR exécutable, qui contient aussi toutes les bibliothèques. C'est lui qu'on lance, et lui seul suffit sur un poste qui n'a que Java 21. Pour la version 1.1.0, le fichier s'appelle `taskflow-1.1.0-all.jar`.
 
 Deux options peuvent s'ajouter au lancement, seules ou ensemble :
 
@@ -127,7 +127,7 @@ Par défaut, le fichier s'appelle `Sauvegarde.txt` et se trouve dans le **dossie
 - lancé depuis la racine du dépôt avec les commandes ci-dessus, TaskFlow utilise `Sauvegarde.txt` à la racine ;
 - lancé depuis un autre dossier, il utilise le `Sauvegarde.txt` de ce dossier, ou en crée un vide : les tâches enregistrées ailleurs n'y apparaissent pas ;
 - lancé depuis `target/`, il utilise `target/Sauvegarde.txt`, que `./mvnw clean` supprime avec tout le dossier : on évite donc de lancer TaskFlow depuis `target/` ;
-- avec un chemin en argument, par exemple `java -jar target/taskflow-1.1.0-SNAPSHOT-all.jar /chemin/vers/mes-taches.txt`, il utilise toujours ce fichier, quel que soit le dossier de lancement ; un chemin relatif part du dossier de lancement, et les dossiers manquants sont créés.
+- avec un chemin en argument, par exemple `java -jar target/taskflow-1.1.0-all.jar /chemin/vers/mes-taches.txt`, il utilise toujours ce fichier, quel que soit le dossier de lancement ; un chemin relatif part du dossier de lancement, et les dossiers manquants sont créés.
 
 Le fichier est en UTF-8, avec une ligne par tâche : `id;priorite;echeance;statut;titre`.
 
