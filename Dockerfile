@@ -5,7 +5,7 @@ FROM eclipse-temurin:21-jre
 WORKDIR /app
 
 # Copier l'artefact produit par ./mvnw clean package
-COPY target/taskflow-1.2.0-SNAPSHOT-all.jar taskflow-1.2.0-S.jar
+COPY target/taskflow-1.2.0-SNAPSHOT-all.jar taskflow-1.2.0.jar
 
 #Commande lancée au démarrage du conteneur
-ENTRYPOINT ["java", "-Dstdout.encoding=UTF-8", "-jar", "taskflow-1.2.0-S.jar"]
+ENTRYPOINT ["java", "-Dstdout.encoding=UTF-8", "-jar", "taskflow-1.2.0.jar"]
