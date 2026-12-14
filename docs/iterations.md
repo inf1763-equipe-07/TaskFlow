@@ -1080,3 +1080,64 @@ et aux vérifications finales.
 
 L'archive TaskFlow_MP2_Equipe07.zip devra correspondre exactement
 au tag v1.1.0.
+
+## 18. Suivi du 8 décembre 2026 : Préparation et organisation du MP3
+
+### Contexte et objectif
+
+À la suite de la remise du MP2 et des échanges sur Teams concernant l'organisation du MP3, notamment la proposition d'Émilien et son travail préparatoire (création des dix Issues, PR #154 pour le changement de version et PR #165 pour l'image Docker), une proposition de répartition des tâches est présentée à l'équipe.
+
+L'objectif est de poursuivre le travail dans la continuité des précédents mini-projets, en capitalisant sur les compétences acquises par chacun et en assurant une répartition équitable de la charge de travail.
+
+Conformément à la section 9 de l'énoncé, chaque membre devra réaliser au moins deux PR contenant du code ou de la configuration dans deux volets différents et rédiger au moins une section de la documentation générale.
+
+### Proposition de répartition des tâches techniques
+
+| Membre | Volets | Tâches proposées | Continuité avec le MP2 |
+|---|---|---|---|
+| Sofiane | A + B | #155 : configuration de JUnit et JaCoCo. #164 : configuration par environnement, ordre de priorité, gestion des secrets et tests de configuration. | Maven et coordination. |
+| Ahmed | D + E | #161 : scénario de non-régression dans la CI, secret GitHub et protection de main. #162 : publication automatique dans GHCR. #163 : versionnage et retour arrière. | Intégration, vérifications et livraison. |
+| Émilien | C + D | #158 : poursuite et finalisation du Dockerfile et du .dockerignore (PR #165). #161 : création du pipeline GitHub Actions, build, cache Maven, tests et artefacts. | Gestion des versions et travaux Docker déjà engagés. |
+| Marc-Raphaël | A + B | #156 : tests de la logique métier, valeurs limites, exceptions et couverture. #164 : commande de résumé des tâches et simulation de son envoi. | Logique métier et contrôle qualité. |
+| Mathieu | A + C | #156 : tests de persistance. #157 : correction d'une anomalie avec test rouge puis vert. #159 : volumes et exports. #160 : Docker Compose. | Persistance et scénarios de vérification. |
+
+Cette répartition tient compte de la complexité des tâches et des responsabilités complémentaires de chaque membre, plutôt que du seul nombre d'Issues.
+
+Les Issues existantes constituent une bonne base de travail. Certaines, notamment #156, #164 et #161, pourront être subdivisées afin de mieux identifier les contributions individuelles et de faciliter les revues.
+
+### Proposition de répartition de la documentation
+
+La documentation générale représente 33 points sur 100. Sa rédaction devra progresser parallèlement aux travaux techniques.
+
+| Membre | Sections de la documentation | Points associés |
+|---|---|---:|
+| Sofiane | 5. Configuration ; 9. Contribuer | 7 |
+| Ahmed | 8. Livraison et retour arrière ; participation à la section 7 | 4 + participation |
+| Émilien | 3. Architecture ; 7. Intégration continue (avec Ahmed) | 8 |
+| Marc-Raphaël | 1. Présentation ; 4. Construction et tests | 6 |
+| Mathieu | 2. Démarrage rapide ; 6. Docker | 8 |
+| **Total** | **9 sections** | **33** |
+
+Chaque membre fournira les explications, les commandes et les captures d'écran correspondant à ses travaux. Sofiane assurera la coordination et l'harmonisation du document final.
+
+### Ordre de réalisation proposé
+
+| Étape | Travaux |
+|---|---|
+| 1. Initialisation | Fusion de la PR #154 et passage à la version 1.2.0-SNAPSHOT. |
+| 2. Développement | Mise en place des tests, de la configuration et de l'image Docker. Ces travaux pourront avancer en parallèle. |
+| 3. Intégration continue | Mise en place du pipeline CI, protection de main, finalisation des volumes et de Docker Compose. |
+| 4. Livraison continue | Démonstration du test rouge puis vert, publication automatique des images et vérification du retour arrière. |
+| 5. Finalisation | Documentation, vérifications finales, version 1.2.0, tag annoté et remise Moodle. |
+
+La documentation sera préparée tout au long du projet afin d'éviter une surcharge lors de la livraison.
+
+### Validation collective
+
+Cette répartition constitue une proposition soumise à l'ensemble de l'équipe.
+
+Chaque membre est invité à commenter la PR, à confirmer les tâches proposées ou à suggérer des ajustements en fonction de ses préférences, de sa disponibilité et de la charge de travail.
+
+Après validation collective, les Issues seront actualisées, les responsabilités confirmées et les échéances intermédiaires définies.
+
+L'objectif est de maintenir la dynamique de collaboration établie durant les MP1 et MP2 et de poursuivre le MP3 sur une base commune et équitable.
