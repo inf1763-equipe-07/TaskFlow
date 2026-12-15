@@ -42,7 +42,13 @@
     </dependencyManagement>
 
     <dependencies>
-
+        <!-- MP3 - A1 : Tests unitaires avec JUnit (Issue #155) -->
+        <dependency>
+            <groupId>org.junit.jupiter</groupId>
+            <artifactId>junit-jupiter</artifactId>
+            <version>6.1.3</version>
+            <scope>test</scope>
+        </dependency>
         <!-- Volet C : journalisation SLF4J et Logback -->
         <!-- Validation et implémentation : Marc-Raphaël -->
         <dependency>
@@ -74,7 +80,26 @@
 
 
         <plugins>
-
+            <!-- MP3 - A1 : Couverture de code avec JaCoCo (Issue #155) -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>0.8.16</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>report</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
             <!-- Nettoyage des fichiers générés -->
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
