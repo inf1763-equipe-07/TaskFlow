@@ -63,6 +63,76 @@ Remarques :
 - Le menu s'affiche : on choisit une entrée par son numéro, et `0` quitte. Pendant un ajout, `0` annule la saisie.
 - Le programme lit et écrit en UTF-8. Le terminal doit être en UTF-8 pour que les accents s'affichent bien ; sous Windows, on l'y met avec `chcp 65001` avant de lancer.
 - Le dossier `target/` contient les fichiers générés par Maven. Git l'ignore, on peut le supprimer à tout moment.
+## Configuration des environnements — MP3 (version 1.2.0-SNAPSHOT)
+
+TaskFlow utilise désormais une configuration externalisée. Le même JAR peut être exécuté dans les environnements dev, test et prod, sans recompilation.
+
+### Paramètres configurables
+
+| Propriété | Variable d'environnement | Valeur par défaut |
+|---|---|---|
+| Environnement actif | APP_ENV | dev |
+| taskflow.donnees | TASKFLOW_DONNEES | Sauvegarde.txt |
+| taskflow.exports | TASKFLOW_EXPORTS | export |
+| rapports.url | RAPPORTS_URL | Selon l'environnement |
+| rapports.cle | RAPPORTS_CLE | Aucune (obligatoire) |
+
+### Ordre de priorité
+
+Du plus prioritaire au moins prioritaire :
+
+1. Paramètres JVM (-D).
+2. Variables d'environnement.
+3. Fichier application-<env>.properties.
+4. Fichier application.properties.
+
+Une variable RAPPORTS_URL vide utilise l'adresse définie dans les fichiers de configuration.
+
+Le chemin de données fourni en argument reste accepté en l'absence de surcharge par -Dtaskflow.donnees ou TASKFLOW_DONNEES.
+
+### Gestion des secrets
+
+Le fichier .env.example indique les variables attendues. Copier ce modèle dans un fichier .env local et renseigner la clé secrète.
+
+Le fichier .env est ignoré par Git. Il ne doit jamais être versionné.
+
+Java ne charge pas automatiquement le fichier .env. Les variables doivent être exportées dans le terminal ou transmises au conteneur Docker.
+
+Une clé absente ou vide, ou un environnement inconnu, provoque un arrêt immédiat avec un message explicite.
+
+### Construction et lancement
+
+Depuis la racine du projet, dans Git Bash :
+
+```bash
+./mvnw clean verify
+```
+
+Sous Windows, si les accents sont incorrects :
+
+```bash
+chcp.com 65001
+```
+
+Exemple de lancement en développement avec une clé fictive temporaire :
+
+```bash
+APP_ENV=dev RAPPORTS_CLE="test-$RANDOM" java -jar target/taskflow-1.2.0-SNAPSHOT-all.jar --demo
+```
+
+Exemple de lancement en environnement test, avec le même JAR :
+
+```bash
+APP_ENV=test RAPPORTS_CLE="test-$RANDOM" java -jar target/taskflow-1.2.0-SNAPSHOT-all.jar --demo
+```
+
+### Tests automatisés
+
+La commande `./mvnw clean verify` exécute les tests JUnit et génère le rapport JaCoCo :
+
+`target/site/jacoco/index.html`
+
+La classe ConfigurationTest vérifie notamment les environnements, la priorité des paramètres et le refus des configurations invalides.
 
 ## Installer la version 1.1.0
 

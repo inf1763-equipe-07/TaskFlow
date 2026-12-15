@@ -46,7 +46,26 @@ public class Main {
 
         logger.info("Démarrage de l'application TaskFlow.");
 
-        var chemin = cheminDesDonnees(args);
+        taskflow.configuration.Configuration configuration;
+
+        try {
+        configuration = taskflow.configuration.Configuration.charger(
+                System.getenv(), System.getProperties());
+
+        } catch (IllegalArgumentException | IllegalStateException e) {
+        System.err.println("Erreur de configuration : " + e.getMessage());
+        System.exit(1);
+        return;
+        }
+
+        var chemin = configuration.donnees();
+
+        // Préserver la compatibilité avec le chemin fourni en argument.
+        if (System.getProperty("taskflow.donnees") == null
+                && System.getenv("TASKFLOW_DONNEES") == null
+                && List.of(args).stream().anyMatch(a -> !a.equals("--demo"))) {
+        chemin = cheminDesDonnees(args);
+        }
 
         var repository = new FichierTacheRepository(chemin);
         var service = new TacheService(repository);
@@ -156,7 +175,8 @@ public class Main {
 
         ExportVue exportVue = new ExportVue(console);
 
-        ExportControleur exportControleur = new ExportControleur(service, exportVue);
+        ExportControleur exportControleur =
+        new ExportControleur(service, exportVue, configuration.exports());
 
         entrees.add(new Entree("Exporter en .xlsx", exportControleur::executer));
         
