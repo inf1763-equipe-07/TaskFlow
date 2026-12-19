@@ -251,6 +251,7 @@ Au démarrage normal, sans `--demo`, le programme lit le fichier de données :
 - s'il existe, les tâches sont rechargées avec leurs identifiants, et une nouvelle tâche reçoit un identifiant plus grand que tous les autres ;
 - s'il n'existe pas, le programme tente de le créer, avec ses dossiers, et démarre avec une liste vide ;
 - s'il existe mais ne peut pas être lu (droit de lecture refusé), le programme affiche une erreur et s'arrête, sans modifier le fichier ;
+- si plusieurs lignes portent le même identifiant, seule la première est chargée et les suivantes sont ignorées avec le message « Ligne N ignorée (identifiant X en double) » ;
 - si certaines lignes sont mal formées (champ manquant, valeur inconnue, date ou identifiant invalide), elles sont ignorées avec le message « Ligne N ignorée », et le démarrage continue avec les tâches valides.
 
 En mode `--demo`, le fichier n'est pas lu : une sauvegarde remplace alors son contenu par les tâches en mémoire.
