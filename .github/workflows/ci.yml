@@ -22,6 +22,17 @@ jobs:
       - name: Construire et tester
         run: ./mvnw -B verify
 
+      - name: Lancer l'application avec un scénario
+        working-directory: target
+        run: |
+          mkdir scenario && cd scenario
+          cp ../../verification/donnees/persistance-01-sauvegarde.txt Sauvegarde.txt
+          java -jar ../taskflow-1.2.0-SNAPSHOT-all.jar < ../../verification/scenarios/persistance-01-sauvegarde.txt > sortie.txt
+          diff ../../verification/references/persistance-01-sauvegarde.txt sortie.txt
+        env:
+          APP_ENV: test
+          RAPPORTS_CLE: ${{ secrets.RAPPORTS_CLE }}
+
       - name: Publier le JAR
         uses: actions/upload-artifact@v7
         with:
