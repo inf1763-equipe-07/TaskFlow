@@ -12,10 +12,12 @@ import taskflow.configuration.Configuration;
 import taskflow.controleur.AfficherControleur;
 import taskflow.controleur.AjoutControleur;
 import taskflow.controleur.DemarrageControleur;
+import taskflow.controleur.ExportControleur;
 import taskflow.controleur.GererEcheanceAction;
 import taskflow.controleur.MenuControleur;
 import taskflow.controleur.MenuControleur.Entree;
 import taskflow.controleur.ModifierPrioriteControleur;
+import taskflow.controleur.ResumeControleur;
 import taskflow.controleur.SauvegarderAction;
 import taskflow.controleur.TerminerControleur;
 import taskflow.modele.Priorite;
@@ -29,10 +31,10 @@ import taskflow.vue.AjoutVue;
 import taskflow.vue.Console;
 import taskflow.vue.DemarrageVue;
 import taskflow.vue.EcheanceVue;
-import taskflow.vue.ModifierPrioriteVue;
-import taskflow.vue.SauvegardeVue;
 import taskflow.vue.ExportVue;
-import taskflow.controleur.ExportControleur;
+import taskflow.vue.ModifierPrioriteVue;
+import taskflow.vue.ResumeVue;
+import taskflow.vue.SauvegardeVue;
 import taskflow.vue.TerminerVue;
 
 /**
@@ -76,15 +78,15 @@ public class Main {
 
         console.afficher("TASKFLOW — Gestion des tâches");
 
-        // Mode démonstration
+        // Mode de démonstration
         if (List.of(args).contains("--demo")) {
 
             service.remplacer(tachesDeDemonstration());
 
             console.afficher(
-                    "Mode démonstration : 2 tâches de test chargées.");
+                    "Mode de démonstration : 2 tâches de test chargées.");
 
-            logger.info("Mode démonstration activé.");
+            logger.info("Mode de démonstration activé.");
 
         } else {
 
@@ -174,14 +176,35 @@ public class Main {
                 "Sauvegarder les tâches",
                 sauvegarderAction::sauvegarder));
 
+        // Domaine Exportation
         ExportVue exportVue = new ExportVue(console);
 
         ExportControleur exportControleur =
-                new ExportControleur(service, exportVue, configuration.exports());
+                new ExportControleur(
+                        service,
+                        exportVue,
+                        configuration.exports());
 
-        entrees.add(new Entree("Exporter en .xlsx", exportControleur::executer));
-        
-        logger.info("Menu TaskFlow initialisé avec {} entrées.",entrees.size());
+        entrees.add(new Entree(
+                "Exporter en .xlsx",
+                exportControleur::executer));
+
+        // Domaine Résumé des tâches (US-17)
+        ResumeVue resumeVue = new ResumeVue(console);
+
+        ResumeControleur resumeControleur =
+                new ResumeControleur(
+                        service,
+                        resumeVue,
+                        configuration);
+
+        entrees.add(new Entree(
+                "Produire et envoyer le résumé des tâches",
+                resumeControleur::executer));
+
+        logger.info(
+                "Menu TaskFlow initialisé avec {} entrées.",
+                entrees.size());
 
         new MenuControleur(console, entrees).lancer();
 
