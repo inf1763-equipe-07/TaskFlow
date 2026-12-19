@@ -10,7 +10,9 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -133,6 +135,7 @@ public class FichierTacheRepository implements TacheRepository {
         }
 
         List<Tache> resultat = new ArrayList<>();
+        Set<Integer> identifiants = new HashSet<>();
         lignesIgnorees.clear();
 
         for (int i = 0; i < lignes.size(); i++) {
@@ -161,7 +164,24 @@ public class FichierTacheRepository implements TacheRepository {
 
             try {
 
-                resultat.add(parserLigne(champs));
+                Tache tache = parserLigne(champs);
+
+                if (identifiants.add(tache.id())) {
+                    resultat.add(tache);
+                } else {
+
+                    String message =
+                            "Ligne " + (i + 1)
+                                    + " ignorée (identifiant " + tache.id()
+                                    + " en double)";
+
+                    lignesIgnorees.add(message);
+
+                    logger.error(
+                            "Ligne {} ignorée : identifiant {} en double.",
+                            i + 1,
+                            tache.id());
+                }
 
             } catch (Exception e) {
 
