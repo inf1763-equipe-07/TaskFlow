@@ -96,21 +96,20 @@ public final class Configuration {
             Properties parametres,
             Properties fichiers) {
 
+        // Une valeur vide est traitée comme absente : on passe au niveau suivant.
+
         // Priorité 1 : paramètre JVM (-D)
         String valeur = parametres.getProperty(propriete);
 
-        if (valeur != null) {
+        if (valeur != null && !valeur.isBlank()) {
             return valeur;
         }
 
         // Priorité 2 : variable d'environnement
         valeur = variables.get(variable);
 
-        if (valeur != null) {
-            // Une URL facultative vide utilise celle du fichier.
-            if (!variable.equals("RAPPORTS_URL") || !valeur.isBlank()) {
-                return valeur;
-            }
+        if (valeur != null && !valeur.isBlank()) {
+            return valeur;
         }
 
         // Priorités 3 et 4 : environnement puis base

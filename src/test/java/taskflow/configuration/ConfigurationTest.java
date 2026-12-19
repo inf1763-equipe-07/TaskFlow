@@ -165,4 +165,38 @@ class ConfigurationTest {
         assertEquals("https://prod.rapports.example.com",
                 config.rapportsUrl());
     }
+
+    @Test
+    @DisplayName("Un paramètre JVM vide utilise la valeur de l'environnement")
+    void parametreJvmVideUtiliseFichier() {
+        // Arrange
+        variables.put("APP_ENV", "test");
+        parametres.setProperty("rapports.url", "");
+
+        // Act
+        Configuration config =
+                Configuration.charger(variables, parametres);
+
+        // Assert
+        assertEquals("https://test.rapports.example.com",
+                config.rapportsUrl());
+    }
+
+    @Test
+    @DisplayName("Des chemins vides utilisent les valeurs par défaut")
+    void cheminsVidesUtilisentValeursParDefaut() {
+        // Arrange
+        variables.put("TASKFLOW_DONNEES", "");
+        parametres.setProperty("taskflow.exports", "  ");
+
+        // Act
+        Configuration config =
+                Configuration.charger(variables, parametres);
+
+        // Assert
+        assertAll(
+                () -> assertEquals(Path.of("Sauvegarde.txt"), config.donnees()),
+                () -> assertEquals(Path.of("export"), config.exports())
+        );
+    }
 }

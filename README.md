@@ -86,7 +86,7 @@ Du plus prioritaire au moins prioritaire :
 3. Fichier application-<env>.properties.
 4. Fichier application.properties.
 
-Une variable RAPPORTS_URL vide utilise l'adresse définie dans les fichiers de configuration.
+Une valeur vide (paramètre JVM ou variable d'environnement) est traitée comme absente : c'est la valeur du niveau suivant qui s'applique. Une RAPPORTS_CLE vide reste donc refusée.
 
 Le chemin de données fourni en argument reste accepté en l'absence de surcharge par -Dtaskflow.donnees ou TASKFLOW_DONNEES.
 
@@ -124,6 +124,20 @@ Exemple de lancement en environnement test, avec le même JAR :
 
 ```bash
 APP_ENV=test RAPPORTS_CLE="test-$RANDOM" java -jar target/taskflow-1.2.0-SNAPSHOT-all.jar --demo
+```
+
+### Lancement dans Docker
+
+La clé secrète doit aussi être fournie au conteneur, sinon TaskFlow s'arrête au démarrage :
+
+```bash
+docker run -it --rm -e RAPPORTS_CLE="test-$RANDOM" taskflow:1.2.0
+```
+
+Avec un fichier `.env` local, on peut transmettre toutes les variables d'un coup :
+
+```bash
+docker run -it --rm --env-file .env taskflow:1.2.0
 ```
 
 ### Tests automatisés

@@ -8,6 +8,7 @@ import java.util.List;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import taskflow.configuration.Configuration;
 import taskflow.controleur.AfficherControleur;
 import taskflow.controleur.AjoutControleur;
 import taskflow.controleur.DemarrageControleur;
@@ -46,25 +47,25 @@ public class Main {
 
         logger.info("Démarrage de l'application TaskFlow.");
 
-        taskflow.configuration.Configuration configuration;
+        Configuration configuration;
 
         try {
-        configuration = taskflow.configuration.Configuration.charger(
-                System.getenv(), System.getProperties());
+            configuration = Configuration.charger(
+                    System.getenv(), System.getProperties());
 
         } catch (IllegalArgumentException | IllegalStateException e) {
-        System.err.println("Erreur de configuration : " + e.getMessage());
-        System.exit(1);
-        return;
+            System.err.println("Erreur de configuration : " + e.getMessage());
+            System.exit(1);
+            return;
         }
 
         var chemin = configuration.donnees();
 
         // Préserver la compatibilité avec le chemin fourni en argument.
-        if (System.getProperty("taskflow.donnees") == null
-                && System.getenv("TASKFLOW_DONNEES") == null
+        if (estVide(System.getProperty("taskflow.donnees"))
+                && estVide(System.getenv("TASKFLOW_DONNEES"))
                 && List.of(args).stream().anyMatch(a -> !a.equals("--demo"))) {
-        chemin = cheminDesDonnees(args);
+            chemin = cheminDesDonnees(args);
         }
 
         var repository = new FichierTacheRepository(chemin);
@@ -176,7 +177,7 @@ public class Main {
         ExportVue exportVue = new ExportVue(console);
 
         ExportControleur exportControleur =
-        new ExportControleur(service, exportVue, configuration.exports());
+                new ExportControleur(service, exportVue, configuration.exports());
 
         entrees.add(new Entree("Exporter en .xlsx", exportControleur::executer));
         
@@ -185,6 +186,13 @@ public class Main {
         new MenuControleur(console, entrees).lancer();
 
         logger.info("Arrêt de l'application TaskFlow.");
+    }
+
+    /**
+     * Indique si une valeur de configuration est absente ou vide.
+     */
+    private static boolean estVide(String valeur) {
+        return valeur == null || valeur.isBlank();
     }
 
     /**
