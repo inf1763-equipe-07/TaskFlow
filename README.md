@@ -148,6 +148,27 @@ La commande `./mvnw clean verify` exécute les tests JUnit et génère le rappor
 
 La classe ConfigurationTest vérifie notamment les environnements, la priorité des paramètres et le refus des configurations invalides.
 
+### Lancer TaskFlow avec Docker Compose
+
+Le fichier `compose.yaml` décrit le service `taskflow` : construction de l'image `taskflow:1.2.0`, fichier `.env`, environnement `test`, volume nommé pour les données et montage du dossier `export/` pour les classeurs Excel. Depuis la racine du dépôt, dans Git Bash :
+
+```bash
+./mvnw clean package
+docker compose run --rm taskflow
+```
+
+- L'image est reconstruite à chaque lancement à partir du dernier JAR ; Compose ne lance pas Maven, d'où `./mvnw clean package` après une modification du code.
+- Les valeurs de `environment` remplacent celles du `.env`. Pour un autre environnement : `docker compose run --rm -e APP_ENV=prod taskflow`.
+- Les tâches sauvegardées restent dans le volume `taskflow_donnees` d'un lancement à l'autre ; les classeurs exportés apparaissent dans `export/`.
+- `MSYS_NO_PATHCONV` et `$(pwd -W)` ne sont pas nécessaires : le montage est écrit dans `compose.yaml`. Si `MSYS_NO_PATHCONV=1` a été exporté pour `docker run`, lancer `unset MSYS_NO_PATHCONV` avant `./mvnw`, sinon Maven échoue avec « Could not find or load main class org.codehaus.plexus.classworlds.launcher.Launcher ».
+- `docker compose config --quiet` vérifie le fichier ; sans `--quiet`, la commande affiche aussi la clé secrète du `.env`.
+
+Faire le ménage, volume et tâches compris (le dossier `export/` reste) :
+
+```bash
+docker compose down -v
+```
+
 ## Installer la version 1.1.0
 
 La [Release v1.1.0](https://github.com/inf1763-equipe-07/TaskFlow/releases/tag/v1.1.0) fournit le JAR exécutable `taskflow-1.1.0-all.jar` ; le lien est actif dès la publication de la Release. Ce JAR contient ses bibliothèques : il suffit de Java 21, sans Maven. On le lance depuis le dossier où l'on veut garder ses données (voir Fichier de données) :
