@@ -63,7 +63,7 @@ Remarques :
 - Le menu s'affiche : on choisit une entrée par son numéro, et `0` quitte. Pendant un ajout, `0` annule la saisie.
 - Le programme lit et écrit en UTF-8. Le terminal doit être en UTF-8 pour que les accents s'affichent bien ; sous Windows, on l'y met avec `chcp 65001` avant de lancer.
 - Le dossier `target/` contient les fichiers générés par Maven. Git l'ignore, on peut le supprimer à tout moment.
-## Configuration des environnements — MP3 (version 1.2.0-SNAPSHOT)
+## Configuration des environnements — MP3 (version 1.2.0)
 
 TaskFlow utilise désormais une configuration externalisée. Le même JAR peut être exécuté dans les environnements dev, test et prod, sans recompilation.
 
@@ -117,13 +117,13 @@ chcp.com 65001
 Exemple de lancement en développement avec une clé fictive temporaire :
 
 ```bash
-APP_ENV=dev RAPPORTS_CLE="test-$RANDOM" java -jar target/taskflow-1.2.0-SNAPSHOT-all.jar --demo
+APP_ENV=dev RAPPORTS_CLE="test-$RANDOM" java -jar target/taskflow-1.2.0-all.jar --demo
 ```
 
 Exemple de lancement en environnement test, avec le même JAR :
 
 ```bash
-APP_ENV=test RAPPORTS_CLE="test-$RANDOM" java -jar target/taskflow-1.2.0-SNAPSHOT-all.jar --demo
+APP_ENV=test RAPPORTS_CLE="test-$RANDOM" java -jar target/taskflow-1.2.0-all.jar --demo
 ```
 
 ### Lancement dans Docker
