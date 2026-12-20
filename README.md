@@ -163,11 +163,13 @@ docker compose run --rm taskflow
 - `MSYS_NO_PATHCONV` et `$(pwd -W)` ne sont pas nécessaires : le montage est écrit dans `compose.yaml`. Si `MSYS_NO_PATHCONV=1` a été exporté pour `docker run`, lancer `unset MSYS_NO_PATHCONV` avant `./mvnw`, sinon Maven échoue avec « Could not find or load main class org.codehaus.plexus.classworlds.launcher.Launcher ».
 - `docker compose config --quiet` vérifie le fichier ; sans `--quiet`, la commande affiche aussi la clé secrète du `.env`.
 
-Faire le ménage, volume et tâches compris (le dossier `export/` reste) :
+Faire le ménage des données de développement, volume et tâches compris (le dossier `export/` reste) :
 
 ```bash
 docker compose down -v
 ```
+
+Cette commande efface uniquement les données d'essai du dépôt : ne jamais la lancer sur les données à conserver en production (voir « Installer une version publiée avec Docker »).
 
 ## Installer la version 1.1.0
 
