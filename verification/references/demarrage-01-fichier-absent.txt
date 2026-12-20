@@ -8,6 +8,7 @@ Aucun fichier de sauvegarde trouve, un nouveau a ete cree
 5. Gérer une échéance
 6. Sauvegarder les tâches
 7. Exporter en .xlsx
+8. Produire et envoyer le résumé des tâches
 0. Quitter
 
 Votre choix : 
@@ -22,6 +23,7 @@ Aucune tâche enregistrée.
 5. Gérer une échéance
 6. Sauvegarder les tâches
 7. Exporter en .xlsx
+8. Produire et envoyer le résumé des tâches
 0. Quitter
 
 Votre choix : 

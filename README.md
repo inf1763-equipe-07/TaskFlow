@@ -1,6 +1,6 @@
 # TaskFlow
 
-Application Java en console pour gérer une liste de tâches. Projet de l'équipe 07, cours INF1763 (UQO), automne 2026. La version 1.1.0, livrée au mini-projet 2, ajoute à la version 1.0.0 du mini-projet 1 l'export Excel, le journal et la construction avec Maven. La version 1.2.0 introduit les tests automatisés, la configuration externalisée et la CI/CD.
+Application Java en console pour gérer une liste de tâches. Projet de l'équipe 07, cours INF1763 (UQO), automne 2026. La version 1.1.0, livrée au mini-projet 2, ajoute à la version 1.0.0 du mini-projet 1 l'export Excel, le journal et la construction avec Maven. La version 1.2.0 introduit les tests automatisés, la configuration externalisée, Docker, le résumé des tâches et la CI/CD.
 
 ## Équipe
 
@@ -142,6 +142,42 @@ Avec un fichier `.env` local, on peut transmettre toutes les variables d'un coup
 docker run -it --rm --env-file .env taskflow:1.2.0
 ```
 
+### Conserver les tâches et récupérer les exports dans Docker
+
+Construire le JAR puis l'image, depuis la racine du dépôt :
+
+```bash
+./mvnw clean package
+docker build -t taskflow:1.2.0 .
+```
+
+Lancer TaskFlow avec le fichier `.env`, l'environnement `test`, un volume nommé pour les données et le dossier `export/` du dépôt pour les classeurs Excel :
+
+```bash
+export MSYS_NO_PATHCONV=1
+docker run -it --rm --env-file .env \
+  -e APP_ENV=test \
+  -e TASKFLOW_DONNEES=/donnees/Sauvegarde.txt \
+  -e TASKFLOW_EXPORTS=/exports \
+  -v taskflow-donnees:/donnees \
+  -v "$(pwd -W)/export:/exports" \
+  taskflow:1.2.0
+```
+
+- Les options `-e` remplacent les valeurs du `.env` : les chemins de `.env.example` sont relatifs et resteraient dans le conteneur, supprimé à la sortie.
+- Le fichier de données est écrit dans le volume `taskflow-donnees` : les tâches sauvegardées sont retrouvées au lancement suivant, même après la suppression du conteneur.
+- Les classeurs exportés apparaissent dans le dossier `export/` du dépôt, ignoré par Git.
+- Sous Git Bash, `MSYS_NO_PATHCONV=1` empêche la conversion de `/donnees` en chemin Windows, et `$(pwd -W)` donne le chemin Windows du dépôt pour le montage.
+- `export` garde `MSYS_NO_PATHCONV=1` pour tout le terminal : lancer `unset MSYS_NO_PATHCONV` avant `./mvnw`, sinon Maven échoue avec « Could not find or load main class org.codehaus.plexus.classworlds.launcher.Launcher ».
+- Sous macOS ou Linux (WSL), ne pas exporter `MSYS_NO_PATHCONV` et monter le dossier avec `-v "$(pwd)/export:/exports"`.
+- Dans `.env`, écrire les valeurs sans guillemets ni commentaire en fin de ligne : `--env-file` les transmet tels quels.
+
+Supprimer le volume et les tâches qu'il contient :
+
+```bash
+docker volume rm taskflow-donnees
+```
+
 ### Tests automatisés
 
 La commande `./mvnw clean verify` exécute les tests JUnit et génère le rapport JaCoCo :
@@ -149,6 +185,29 @@ La commande `./mvnw clean verify` exécute les tests JUnit et génère le rappor
 `target/site/jacoco/index.html`
 
 La classe ConfigurationTest vérifie notamment les environnements, la priorité des paramètres et le refus des configurations invalides.
+
+### Lancer TaskFlow avec Docker Compose
+
+Le fichier `compose.yaml` décrit le service `taskflow` : construction de l'image `taskflow:1.2.0`, fichier `.env`, environnement `test`, volume nommé pour les données et montage du dossier `export/` pour les classeurs Excel. Depuis la racine du dépôt, dans Git Bash :
+
+```bash
+./mvnw clean package
+docker compose run --rm taskflow
+```
+
+- L'image est reconstruite à chaque lancement à partir du dernier JAR ; Compose ne lance pas Maven, d'où `./mvnw clean package` après une modification du code.
+- Les valeurs de `environment` remplacent celles du `.env`. Pour un autre environnement : `docker compose run --rm -e APP_ENV=prod taskflow`.
+- Les tâches sauvegardées restent dans le volume `taskflow_donnees` d'un lancement à l'autre ; les classeurs exportés apparaissent dans `export/`.
+- `MSYS_NO_PATHCONV` et `$(pwd -W)` ne sont pas nécessaires : le montage est écrit dans `compose.yaml`. Si `MSYS_NO_PATHCONV=1` a été exporté pour `docker run`, lancer `unset MSYS_NO_PATHCONV` avant `./mvnw`, sinon Maven échoue avec « Could not find or load main class org.codehaus.plexus.classworlds.launcher.Launcher ».
+- `docker compose config --quiet` vérifie le fichier ; sans `--quiet`, la commande affiche aussi la clé secrète du `.env`.
+
+Faire le ménage des données de développement, volume et tâches compris (le dossier `export/` reste) :
+
+```bash
+docker compose down -v
+```
+
+Cette commande efface uniquement les données d'essai du dépôt : ne jamais la lancer sur les données à conserver en production (voir « Installer une version publiée avec Docker »).
 
 ## Archive du MP2 — Installer la version 1.1.0
 
@@ -341,6 +400,23 @@ L'entrée 7 « Exporter en .xlsx » écrit toutes les tâches en mémoire dans u
 - Une tâche sans échéance produit une cellule vide dans la colonne Échéance.
 - Si l'export réussit, le programme affiche « Tâches exportées dans » suivi du chemin du fichier.
 - Si l'écriture échoue (dossier inaccessible, fichier ouvert dans Excel…), le programme affiche « Erreur : impossible d'exporter les tâches dans le dossier export. Vérifiez que ce dossier est accessible et que le fichier n'est pas ouvert dans Excel. », jamais un message de réussite. L'échec est journalisé (ERROR) et le menu continue.
+
+## Résumé des tâches
+
+L'entrée 8 « Produire et envoyer le résumé des tâches » permet d'afficher un résumé de l'ensemble des tâches et de simuler son envoi au service de rapports.
+
+Le résumé présente notamment :
+
+- le nombre total de tâches ;
+- le nombre de tâches à faire ;
+- le nombre de tâches terminées ;
+- le nombre de tâches en retard.
+
+La clé de configuration utilisée pour le service de rapports est masquée à l'affichage : seuls ses quatre premiers caractères sont visibles, suivis de `****`.
+
+L'envoi du résumé est simulé : aucune transmission réelle à un service externe n'est effectuée.
+
+Si la production ou l'envoi simulé du résumé échoue, TaskFlow affiche un message d'erreur explicite et journalise l'échec. Le programme ne présente pas l'opération comme réussie.
 
 ## Journal
 
