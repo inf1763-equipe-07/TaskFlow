@@ -192,6 +192,27 @@ class FichierTacheRepositoryTest {
     }
 
     @Test
+    @DisplayName("Une ligne dont l'identifiant est déjà chargé est ignorée et signalée")
+    void ligneAvecIdentifiantEnDoubleIgnoreeEtSignalee() throws Exception {
+
+        // Arrange : préparer
+        Files.writeString(fichier,
+                "1;NORMALE;;A_FAIRE;Première\n"
+                        + "1;ELEVEE;;A_FAIRE;Doublon de la première\n"
+                        + "2;NORMALE;;A_FAIRE;Deuxième\n",
+                StandardCharsets.UTF_8);
+
+        // Act : agir
+        List<Tache> taches = repository.charger(fichier);
+
+        // Assert : vérifier
+        assertAll(
+                () -> assertEquals(List.of(1, 2), taches.stream().map(Tache::id).toList()),
+                () -> assertEquals(List.of("Ligne 2 ignorée (identifiant 1 en double)"),
+                        repository.lignesIgnorees()));
+    }
+
+    @Test
     @DisplayName("Les lignes vides sont sautées sans être signalées comme ignorées")
     void lignesVidesSauteesSansSignalement() throws Exception {
 
