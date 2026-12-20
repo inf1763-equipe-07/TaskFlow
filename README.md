@@ -166,6 +166,7 @@ docker run -it --rm --env-file .env \
 - Le fichier de données est écrit dans le volume `taskflow-donnees` : les tâches sauvegardées sont retrouvées au lancement suivant, même après la suppression du conteneur.
 - Les classeurs exportés apparaissent dans le dossier `export/` du dépôt, ignoré par Git.
 - Sous Git Bash, `MSYS_NO_PATHCONV=1` empêche la conversion de `/donnees` en chemin Windows, et `$(pwd -W)` donne le chemin Windows du dépôt pour le montage.
+- `export` garde `MSYS_NO_PATHCONV=1` pour tout le terminal : lancer `unset MSYS_NO_PATHCONV` avant `./mvnw`, sinon Maven échoue avec « Could not find or load main class org.codehaus.plexus.classworlds.launcher.Launcher ».
 - Dans `.env`, écrire les valeurs sans guillemets ni commentaire en fin de ligne : `--env-file` les transmet tels quels.
 
 Supprimer le volume et les tâches qu'il contient :
