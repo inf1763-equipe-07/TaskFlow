@@ -78,15 +78,15 @@ public class Main {
 
         console.afficher("TASKFLOW — Gestion des tâches");
 
-        // Mode de démonstration
+        // Mode démonstration
         if (List.of(args).contains("--demo")) {
 
             service.remplacer(tachesDeDemonstration());
 
             console.afficher(
-                    "Mode de démonstration : 2 tâches de test chargées.");
+                    "Mode démonstration : 2 tâches de test chargées.");
 
-            logger.info("Mode de démonstration activé.");
+            logger.info("Mode démonstration activé.");
 
         } else {
 
