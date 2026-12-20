@@ -140,6 +140,42 @@ Avec un fichier `.env` local, on peut transmettre toutes les variables d'un coup
 docker run -it --rm --env-file .env taskflow:1.2.0
 ```
 
+### Conserver les tâches et récupérer les exports dans Docker
+
+Construire le JAR puis l'image, depuis la racine du dépôt :
+
+```bash
+./mvnw clean package
+docker build -t taskflow:1.2.0 .
+```
+
+Lancer TaskFlow avec le fichier `.env`, l'environnement `test`, un volume nommé pour les données et le dossier `export/` du dépôt pour les classeurs Excel :
+
+```bash
+export MSYS_NO_PATHCONV=1
+docker run -it --rm --env-file .env \
+  -e APP_ENV=test \
+  -e TASKFLOW_DONNEES=/donnees/Sauvegarde.txt \
+  -e TASKFLOW_EXPORTS=/exports \
+  -v taskflow-donnees:/donnees \
+  -v "$(pwd -W)/export:/exports" \
+  taskflow:1.2.0
+```
+
+- Les options `-e` remplacent les valeurs du `.env` : les chemins de `.env.example` sont relatifs et resteraient dans le conteneur, supprimé à la sortie.
+- Le fichier de données est écrit dans le volume `taskflow-donnees` : les tâches sauvegardées sont retrouvées au lancement suivant, même après la suppression du conteneur.
+- Les classeurs exportés apparaissent dans le dossier `export/` du dépôt, ignoré par Git.
+- Sous Git Bash, `MSYS_NO_PATHCONV=1` empêche la conversion de `/donnees` en chemin Windows, et `$(pwd -W)` donne le chemin Windows du dépôt pour le montage.
+- `export` garde `MSYS_NO_PATHCONV=1` pour tout le terminal : lancer `unset MSYS_NO_PATHCONV` avant `./mvnw`, sinon Maven échoue avec « Could not find or load main class org.codehaus.plexus.classworlds.launcher.Launcher ».
+- Sous macOS ou Linux (WSL), ne pas exporter `MSYS_NO_PATHCONV` et monter le dossier avec `-v "$(pwd)/export:/exports"`.
+- Dans `.env`, écrire les valeurs sans guillemets ni commentaire en fin de ligne : `--env-file` les transmet tels quels.
+
+Supprimer le volume et les tâches qu'il contient :
+
+```bash
+docker volume rm taskflow-donnees
+```
+
 ### Tests automatisés
 
 La commande `./mvnw clean verify` exécute les tests JUnit et génère le rapport JaCoCo :
@@ -155,6 +191,77 @@ La [Release v1.1.0](https://github.com/inf1763-equipe-07/TaskFlow/releases/tag/v
 ```
 java -jar taskflow-1.1.0-all.jar
 ```
+
+## Installer une version publiée avec Docker
+
+À chaque fusion dans `main`, le pipeline publie l'image `ghcr.io/inf1763-equipe-07/taskflow`, étiquetée par le numéro du run (`:11`, `:17`…). Le paquet est public : la liste des versions est sur la [page du paquet](https://github.com/orgs/inf1763-equipe-07/packages/container/package/taskflow).
+
+Un poste qui n'a que Docker suffit : ni le code, ni Git, ni Maven, ni Java. On y crée un dossier qui joue le rôle de la machine d'exploitation ; ce dossier n'est pas un dépôt Git.
+
+### 1. Créer le dossier
+
+```bash
+mkdir serveur-taskflow
+cd serveur-taskflow
+```
+
+### 2. La configuration : `serveur-taskflow/.env`
+
+```
+APP_ENV=prod
+RAPPORTS_CLE=<clé de production>
+TASKFLOW_DONNEES=/donnees/Sauvegarde.txt
+TASKFLOW_EXPORTS=/exports
+```
+
+Ce fichier contient la clé : il reste sur le poste et n'est jamais versionné. Les valeurs s'écrivent sans guillemets. Les deux chemins désignent des dossiers du conteneur, montés à l'étape suivante.
+
+### 3. La version à lancer : `serveur-taskflow/compose.yaml`
+
+```yaml
+services:
+  taskflow:
+    image: ghcr.io/inf1763-equipe-07/taskflow:17
+    env_file: .env
+    volumes:
+      - taskflow-donnees:/donnees
+      - ./exports:/exports
+
+volumes:
+  taskflow-donnees:
+```
+
+| Ligne | Rôle |
+|---|---|
+| `image: …/taskflow:17` | La version à installer, téléchargée du registre. Aucun `build:` : rien n'est compilé sur ce poste. |
+| `env_file: .env` | La configuration et la clé, lues dans le `.env` du dossier. |
+| `taskflow-donnees:/donnees` | Le volume nommé qui contient le fichier de données : les tâches survivent à la suppression du conteneur et au changement de version. |
+| `./exports:/exports` | Les classeurs Excel exportés apparaissent dans `serveur-taskflow/exports`. |
+
+### 4. Récupérer et lancer la version
+
+```bash
+docker compose pull
+docker compose run --rm taskflow
+```
+
+`docker compose pull` télécharge l'image indiquée. `docker compose run` lance TaskFlow en mode interactif (le menu se pilote au clavier), et `--rm` supprime le conteneur à la sortie ; le volume, lui, reste. `docker image ls ghcr.io/inf1763-equipe-07/taskflow` montre les versions présentes sur le poste.
+
+### Revenir à la version précédente
+
+Si la dernière version pose problème, on relance la précédente, qui existe toujours, identique, dans le registre : rien à recompiler.
+
+1. Dans `compose.yaml`, remplacer le numéro par celui de la version précédente (ici `:17` par `:11`), puis enregistrer.
+2. Récupérer et relancer :
+
+   ```bash
+   docker compose pull
+   docker compose run --rm taskflow
+   ```
+
+Les tâches enregistrées sont toujours là : elles sont dans le volume `taskflow-donnees`, pas dans l'image. Ne jamais lancer `docker compose down -v` ni `docker volume rm` : ces commandes suppriment le volume et les tâches qu'il contient.
+
+Une fois le problème corrigé par une pull request, le pipeline publie une nouvelle version : on remet son numéro dans `compose.yaml` de la même façon.
 
 ## Exemple d'utilisation
 
@@ -251,6 +358,7 @@ Au démarrage normal, sans `--demo`, le programme lit le fichier de données :
 - s'il existe, les tâches sont rechargées avec leurs identifiants, et une nouvelle tâche reçoit un identifiant plus grand que tous les autres ;
 - s'il n'existe pas, le programme tente de le créer, avec ses dossiers, et démarre avec une liste vide ;
 - s'il existe mais ne peut pas être lu (droit de lecture refusé), le programme affiche une erreur et s'arrête, sans modifier le fichier ;
+- si plusieurs lignes portent le même identifiant, seule la première est chargée et les suivantes sont ignorées avec le message « Ligne N ignorée (identifiant X en double) » ;
 - si certaines lignes sont mal formées (champ manquant, valeur inconnue, date ou identifiant invalide), elles sont ignorées avec le message « Ligne N ignorée », et le démarrage continue avec les tâches valides.
 
 En mode `--demo`, le fichier n'est pas lu : une sauvegarde remplace alors son contenu par les tâches en mémoire.

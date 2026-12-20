@@ -13,3 +13,5 @@ Sauvegarde.txt
 logs/
 # MP3 - Protection des secrets (Issue #164)
 .env
+
+export/

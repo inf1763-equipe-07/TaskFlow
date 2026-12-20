@@ -1,4 +1,3 @@
-
 package taskflow.modele;
 
 import java.time.LocalDate;
@@ -13,23 +12,14 @@ public class Tache {
     private LocalDate echeance;
     private Statut statut;
 
-    public Tache(
-            int id,
-            String titre,
-            Priorite priorite,
-            LocalDate echeance,
-            Statut statut) throws SaisieInvalideException {
-
+    public Tache(int id, String titre, Priorite priorite, LocalDate echeance, Statut statut)
+            throws SaisieInvalideException {
         if (id <= 0) {
-            throw new SaisieInvalideException(
-                    "l'identifiant doit être un entier positif.");
+            throw new SaisieInvalideException("l'identifiant doit être un entier positif.");
         }
-
         if (titre == null || titre.isBlank()) {
-            throw new SaisieInvalideException(
-                    "le titre est obligatoire.");
+            throw new SaisieInvalideException("le titre est obligatoire.");
         }
-
         this.id = id;
         this.titre = titre.trim();
         this.priorite = Objects.requireNonNull(priorite, "priorite");
@@ -49,7 +39,7 @@ public class Tache {
         return priorite;
     }
 
-    public LocalDate echeance() {
+    public LocalDate echeance() { //null signifie aucune echeance
         return echeance;
     }
 
@@ -65,11 +55,12 @@ public class Tache {
         this.priorite = Objects.requireNonNull(nouvelle, "priorite");
     }
 
+
     /**
      * Définit ou modifie l'échéance à partir du texte saisi.
      *
      * @param texteDate date au format AAAA-MM-JJ
-     * @throws SaisieInvalideException si la date est invalide
+     * @throws SaisieInvalideException si le texte ne représente pas une date valide
      */
     public void definirEcheance(String texteDate)
             throws SaisieInvalideException {
@@ -82,7 +73,6 @@ public class Tache {
         try {
             LocalDate nouvelleEcheance = LocalDate.parse(texteDate);
             this.echeance = nouvelleEcheance;
-
         } catch (java.time.format.DateTimeParseException e) {
             throw new SaisieInvalideException(
                     "date invalide. Utilisez le format AAAA-MM-JJ.");
@@ -93,15 +83,20 @@ public class Tache {
         this.echeance = null;
     }
 
-    /**
-     * Vérifie si la tâche est en retard.
-     *
-     * @param aujourdHui date actuelle
-     * @return true si l'échéance est dépassée et la tâche non terminée
-     */
-    public boolean estEnRetard(LocalDate aujourdHui) {
-        return echeance != null
-                && echeance.isBefore(aujourdHui)
-                && statut != Statut.TERMINEE;
-    }
+/**
+ * Vérifie si la tâche est en retard.
+ *
+ * Une tâche est en retard si elle possède une échéance
+ * antérieure à la date de référence et qu'elle n'est pas terminée.
+ *
+ * @param aujourdHui date utilisée pour vérifier le retard
+ * @return true si la tâche est en retard, false sinon
+ */
+public boolean estEnRetard(LocalDate aujourdHui) {
+    return echeance != null
+            && echeance.isBefore(aujourdHui)
+            && statut != Statut.TERMINEE;
+}
+
+    
 }
