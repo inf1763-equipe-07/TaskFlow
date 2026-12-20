@@ -142,6 +142,42 @@ Avec un fichier `.env` local, on peut transmettre toutes les variables d'un coup
 docker run -it --rm --env-file .env taskflow:1.2.0
 ```
 
+### Conserver les tâches et récupérer les exports dans Docker
+
+Construire le JAR puis l'image, depuis la racine du dépôt :
+
+```bash
+./mvnw clean package
+docker build -t taskflow:1.2.0 .
+```
+
+Lancer TaskFlow avec le fichier `.env`, l'environnement `test`, un volume nommé pour les données et le dossier `export/` du dépôt pour les classeurs Excel :
+
+```bash
+export MSYS_NO_PATHCONV=1
+docker run -it --rm --env-file .env \
+  -e APP_ENV=test \
+  -e TASKFLOW_DONNEES=/donnees/Sauvegarde.txt \
+  -e TASKFLOW_EXPORTS=/exports \
+  -v taskflow-donnees:/donnees \
+  -v "$(pwd -W)/export:/exports" \
+  taskflow:1.2.0
+```
+
+- Les options `-e` remplacent les valeurs du `.env` : les chemins de `.env.example` sont relatifs et resteraient dans le conteneur, supprimé à la sortie.
+- Le fichier de données est écrit dans le volume `taskflow-donnees` : les tâches sauvegardées sont retrouvées au lancement suivant, même après la suppression du conteneur.
+- Les classeurs exportés apparaissent dans le dossier `export/` du dépôt, ignoré par Git.
+- Sous Git Bash, `MSYS_NO_PATHCONV=1` empêche la conversion de `/donnees` en chemin Windows, et `$(pwd -W)` donne le chemin Windows du dépôt pour le montage.
+- `export` garde `MSYS_NO_PATHCONV=1` pour tout le terminal : lancer `unset MSYS_NO_PATHCONV` avant `./mvnw`, sinon Maven échoue avec « Could not find or load main class org.codehaus.plexus.classworlds.launcher.Launcher ».
+- Sous macOS ou Linux (WSL), ne pas exporter `MSYS_NO_PATHCONV` et monter le dossier avec `-v "$(pwd)/export:/exports"`.
+- Dans `.env`, écrire les valeurs sans guillemets ni commentaire en fin de ligne : `--env-file` les transmet tels quels.
+
+Supprimer le volume et les tâches qu'il contient :
+
+```bash
+docker volume rm taskflow-donnees
+```
+
 ### Tests automatisés
 
 La commande `./mvnw clean verify` exécute les tests JUnit et génère le rapport JaCoCo :
