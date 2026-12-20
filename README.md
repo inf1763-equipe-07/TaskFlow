@@ -1,6 +1,6 @@
 # TaskFlow
 
-Application Java en console pour gérer une liste de tâches. Projet de l'équipe 07, cours INF1763 (UQO), automne 2026. La version 1.1.0, livrée au mini-projet 2, ajoute à la version 1.0.0 du mini-projet 1 l'export Excel, le journal et la construction avec Maven.
+Application Java en console pour gérer une liste de tâches. Projet de l'équipe 07, cours INF1763 (UQO), automne 2026. La version 1.1.0, livrée au mini-projet 2, ajoute à la version 1.0.0 du mini-projet 1 l'export Excel, le journal et la construction avec Maven. La version 1.2.0 introduit les tests automatisés, la configuration externalisée, Docker, le résumé des tâches et la CI/CD.
 
 ## Équipe
 
@@ -41,29 +41,31 @@ Linux, macOS ou Git Bash :
 
 ```
 ./mvnw clean package
-java -jar target/taskflow-1.1.0-all.jar
+APP_ENV=dev RAPPORTS_CLE="test-$RANDOM" java -jar target/taskflow-1.2.0-all.jar
 ```
 
 PowerShell :
 
 ```
 .\mvnw.cmd clean package
-java -jar target\taskflow-1.1.0-all.jar
+$env:APP_ENV = "dev"
+$env:RAPPORTS_CLE = [guid]::NewGuid().ToString()
+java -jar target\taskflow-1.2.0-all.jar
 ```
 
-`./mvnw clean package` produit deux JAR dans `target/` : `taskflow-<version>.jar` (nos classes seulement) et **`taskflow-<version>-all.jar`**, le JAR exécutable, qui contient aussi toutes les bibliothèques. C'est lui qu'on lance, et lui seul suffit sur un poste qui n'a que Java 21. Pour la version 1.1.0, le fichier s'appelle `taskflow-1.1.0-all.jar`.
+`./mvnw clean package` produit deux JAR dans `target/` : `taskflow-<version>.jar` (nos classes seulement) et **`taskflow-<version>-all.jar`**, le JAR exécutable, qui contient aussi toutes les bibliothèques. C'est lui qu'on lance, et lui seul suffit sur un poste qui n'a que Java 21. Pour la version 1.2.0, le fichier s'appelle `taskflow-1.2.0-all.jar`.
 
 Deux options peuvent s'ajouter au lancement, seules ou ensemble :
 
 - `--demo` démarre avec deux tâches de test, les mêmes que dans `donnees-test/exemple.txt`, sans lire le fichier de données ;
-- un chemin, par exemple `java -jar target/taskflow-1.1.0-all.jar essai.txt`, lit et sauvegarde ce fichier au lieu de `Sauvegarde.txt`.
+- un chemin en argument, par exemple `essai.txt`, permet de choisir le fichier de données en l’absence de surcharge par `-Dtaskflow.donnees` ou `TASKFLOW_DONNEES`.
 
 Remarques :
 
 - Le menu s'affiche : on choisit une entrée par son numéro, et `0` quitte. Pendant un ajout, `0` annule la saisie.
 - Le programme lit et écrit en UTF-8. Le terminal doit être en UTF-8 pour que les accents s'affichent bien ; sous Windows, on l'y met avec `chcp 65001` avant de lancer.
 - Le dossier `target/` contient les fichiers générés par Maven. Git l'ignore, on peut le supprimer à tout moment.
-## Configuration des environnements — MP3 (version 1.2.0-SNAPSHOT)
+## Configuration des environnements — MP3 (version 1.2.0)
 
 TaskFlow utilise désormais une configuration externalisée. Le même JAR peut être exécuté dans les environnements dev, test et prod, sans recompilation.
 
@@ -117,13 +119,13 @@ chcp.com 65001
 Exemple de lancement en développement avec une clé fictive temporaire :
 
 ```bash
-APP_ENV=dev RAPPORTS_CLE="test-$RANDOM" java -jar target/taskflow-1.2.0-SNAPSHOT-all.jar --demo
+APP_ENV=dev RAPPORTS_CLE="test-$RANDOM" java -jar target/taskflow-1.2.0-all.jar --demo
 ```
 
 Exemple de lancement en environnement test, avec le même JAR :
 
 ```bash
-APP_ENV=test RAPPORTS_CLE="test-$RANDOM" java -jar target/taskflow-1.2.0-SNAPSHOT-all.jar --demo
+APP_ENV=test RAPPORTS_CLE="test-$RANDOM" java -jar target/taskflow-1.2.0-all.jar --demo
 ```
 
 ### Lancement dans Docker
@@ -207,7 +209,7 @@ docker compose down -v
 
 Cette commande efface uniquement les données d'essai du dépôt : ne jamais la lancer sur les données à conserver en production (voir « Installer une version publiée avec Docker »).
 
-## Installer la version 1.1.0
+## Archive du MP2 — Installer la version 1.1.0
 
 La [Release v1.1.0](https://github.com/inf1763-equipe-07/TaskFlow/releases/tag/v1.1.0) fournit le JAR exécutable `taskflow-1.1.0-all.jar` ; le lien est actif dès la publication de la Release. Ce JAR contient ses bibliothèques : il suffit de Java 21, sans Maven. On le lance depuis le dossier où l'on veut garder ses données (voir Fichier de données) :
 
@@ -341,7 +343,7 @@ Par défaut, le fichier s'appelle `Sauvegarde.txt` et se trouve dans le **dossie
 - lancé depuis la racine du dépôt avec les commandes ci-dessus, TaskFlow utilise `Sauvegarde.txt` à la racine ;
 - lancé depuis un autre dossier, il utilise le `Sauvegarde.txt` de ce dossier, ou en crée un vide : les tâches enregistrées ailleurs n'y apparaissent pas ;
 - lancé depuis `target/`, il utilise `target/Sauvegarde.txt`, que `./mvnw clean` supprime avec tout le dossier : on évite donc de lancer TaskFlow depuis `target/` ;
-- avec un chemin en argument, par exemple `java -jar target/taskflow-1.1.0-all.jar /chemin/vers/mes-taches.txt`, il utilise toujours ce fichier, quel que soit le dossier de lancement ; un chemin relatif part du dossier de lancement, et les dossiers manquants sont créés.
+- le chemin du fichier de données peut être personnalisé par `-Dtaskflow.donnees`, `TASKFLOW_DONNEES` ou un argument de lancement, selon les règles de priorité de la configuration.
 
 Le fichier est en UTF-8, avec une ligne par tâche : `id;priorite;echeance;statut;titre`.
 
@@ -448,3 +450,7 @@ Le code est dans `src/main/java/taskflow`, réparti en quatre paquets :
 - Un export remplace sans avertissement un fichier du même nom dans `export/`.
 - Au chargement, les lignes mal formées sont ignorées et le démarrage continue ; la sauvegarde suivante réécrit le fichier sans elles.
 - Si la lecture échoue pour une autre raison, par exemple un fichier qui n'est pas en UTF-8, un message s'affiche, mais le programme démarre avec une liste vide ; une sauvegarde remplace alors le fichier.
+
+## Documentation
+
+[Documentation générale de TaskFlow 1.2.0](docs/Documentation_TaskFlow.docx)
