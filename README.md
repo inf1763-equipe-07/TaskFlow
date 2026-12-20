@@ -1,6 +1,6 @@
 # TaskFlow
 
-Application Java en console pour gérer une liste de tâches. Projet de l'équipe 07, cours INF1763 (UQO), automne 2026. La version 1.1.0, livrée au mini-projet 2, ajoute à la version 1.0.0 du mini-projet 1 l'export Excel, le journal et la construction avec Maven.
+Application Java en console pour gérer une liste de tâches. Projet de l'équipe 07, cours INF1763 (UQO), automne 2026. La version 1.1.0, livrée au mini-projet 2, ajoute à la version 1.0.0 du mini-projet 1 l'export Excel, le journal et la construction avec Maven. La version 1.2.0 introduit les tests automatisés, la configuration externalisée et la CI/CD.
 
 ## Équipe
 
@@ -41,22 +41,24 @@ Linux, macOS ou Git Bash :
 
 ```
 ./mvnw clean package
-java -jar target/taskflow-1.1.0-all.jar
+APP_ENV=dev RAPPORTS_CLE="test-$RANDOM" java -jar target/taskflow-1.2.0-all.jar
 ```
 
 PowerShell :
 
 ```
 .\mvnw.cmd clean package
-java -jar target\taskflow-1.1.0-all.jar
+$env:APP_ENV = "dev"
+$env:RAPPORTS_CLE = [guid]::NewGuid().ToString()
+java -jar target\taskflow-1.2.0-all.jar
 ```
 
-`./mvnw clean package` produit deux JAR dans `target/` : `taskflow-<version>.jar` (nos classes seulement) et **`taskflow-<version>-all.jar`**, le JAR exécutable, qui contient aussi toutes les bibliothèques. C'est lui qu'on lance, et lui seul suffit sur un poste qui n'a que Java 21. Pour la version 1.1.0, le fichier s'appelle `taskflow-1.1.0-all.jar`.
+`./mvnw clean package` produit deux JAR dans `target/` : `taskflow-<version>.jar` (nos classes seulement) et **`taskflow-<version>-all.jar`**, le JAR exécutable, qui contient aussi toutes les bibliothèques. C'est lui qu'on lance, et lui seul suffit sur un poste qui n'a que Java 21. Pour la version 1.2.0, le fichier s'appelle `taskflow-1.2.0-all.jar`.
 
 Deux options peuvent s'ajouter au lancement, seules ou ensemble :
 
 - `--demo` démarre avec deux tâches de test, les mêmes que dans `donnees-test/exemple.txt`, sans lire le fichier de données ;
-- un chemin, par exemple `java -jar target/taskflow-1.1.0-all.jar essai.txt`, lit et sauvegarde ce fichier au lieu de `Sauvegarde.txt`.
+- un chemin en argument, par exemple `essai.txt`, permet de choisir le fichier de données en l’absence de surcharge par `-Dtaskflow.donnees` ou `TASKFLOW_DONNEES`.
 
 Remarques :
 
@@ -148,7 +150,7 @@ La commande `./mvnw clean verify` exécute les tests JUnit et génère le rappor
 
 La classe ConfigurationTest vérifie notamment les environnements, la priorité des paramètres et le refus des configurations invalides.
 
-## Installer la version 1.1.0
+## Archive du MP2 — Installer la version 1.1.0
 
 La [Release v1.1.0](https://github.com/inf1763-equipe-07/TaskFlow/releases/tag/v1.1.0) fournit le JAR exécutable `taskflow-1.1.0-all.jar` ; le lien est actif dès la publication de la Release. Ce JAR contient ses bibliothèques : il suffit de Java 21, sans Maven. On le lance depuis le dossier où l'on veut garder ses données (voir Fichier de données) :
 
@@ -211,7 +213,7 @@ Par défaut, le fichier s'appelle `Sauvegarde.txt` et se trouve dans le **dossie
 - lancé depuis la racine du dépôt avec les commandes ci-dessus, TaskFlow utilise `Sauvegarde.txt` à la racine ;
 - lancé depuis un autre dossier, il utilise le `Sauvegarde.txt` de ce dossier, ou en crée un vide : les tâches enregistrées ailleurs n'y apparaissent pas ;
 - lancé depuis `target/`, il utilise `target/Sauvegarde.txt`, que `./mvnw clean` supprime avec tout le dossier : on évite donc de lancer TaskFlow depuis `target/` ;
-- avec un chemin en argument, par exemple `java -jar target/taskflow-1.1.0-all.jar /chemin/vers/mes-taches.txt`, il utilise toujours ce fichier, quel que soit le dossier de lancement ; un chemin relatif part du dossier de lancement, et les dossiers manquants sont créés.
+- le chemin du fichier de données peut être personnalisé par `-Dtaskflow.donnees`, `TASKFLOW_DONNEES` ou un argument de lancement, selon les règles de priorité de la configuration.
 
 Le fichier est en UTF-8, avec une ligne par tâche : `id;priorite;echeance;statut;titre`.
 
