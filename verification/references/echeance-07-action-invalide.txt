@@ -7,6 +7,7 @@ TASKFLOW — Gestion des tâches
 5. Gérer une échéance
 6. Sauvegarder les tâches
 7. Exporter en .xlsx
+8. Produire et envoyer le résumé des tâches
 0. Quitter
 
 Votre choix : 
@@ -25,6 +26,7 @@ Votre action : Erreur : choix invalide. Sélectionnez 1, 2 ou 0.
 5. Gérer une échéance
 6. Sauvegarder les tâches
 7. Exporter en .xlsx
+8. Produire et envoyer le résumé des tâches
 0. Quitter
 
 Votre choix : 
@@ -50,6 +52,7 @@ Statut : À faire
 5. Gérer une échéance
 6. Sauvegarder les tâches
 7. Exporter en .xlsx
+8. Produire et envoyer le résumé des tâches
 0. Quitter
 
 Votre choix : 

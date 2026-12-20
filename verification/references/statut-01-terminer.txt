@@ -7,6 +7,7 @@ TASKFLOW — Gestion des tâches
 5. Gérer une échéance
 6. Sauvegarder les tâches
 7. Exporter en .xlsx
+8. Produire et envoyer le résumé des tâches
 0. Quitter
 
 Votre choix : Identifiant de la tâche à terminer : Tâche 2 marquée comme terminée.
@@ -18,6 +19,7 @@ Votre choix : Identifiant de la tâche à terminer : Tâche 2 marquée comme ter
 5. Gérer une échéance
 6. Sauvegarder les tâches
 7. Exporter en .xlsx
+8. Produire et envoyer le résumé des tâches
 0. Quitter
 
 Votre choix : Identifiant de la tâche à terminer : La tâche 2 est déjà terminée.
@@ -29,6 +31,7 @@ Votre choix : Identifiant de la tâche à terminer : La tâche 2 est déjà term
 5. Gérer une échéance
 6. Sauvegarder les tâches
 7. Exporter en .xlsx
+8. Produire et envoyer le résumé des tâches
 0. Quitter
 
 Votre choix : 
@@ -54,6 +57,7 @@ Statut : Terminée
 5. Gérer une échéance
 6. Sauvegarder les tâches
 7. Exporter en .xlsx
+8. Produire et envoyer le résumé des tâches
 0. Quitter
 
 Votre choix : Tâches sauvegardées avec succès.
@@ -65,6 +69,7 @@ Votre choix : Tâches sauvegardées avec succès.
 5. Gérer une échéance
 6. Sauvegarder les tâches
 7. Exporter en .xlsx
+8. Produire et envoyer le résumé des tâches
 0. Quitter
 
 Votre choix : 
