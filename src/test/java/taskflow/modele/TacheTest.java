@@ -201,56 +201,118 @@ class TacheTest {
 
         assertNull(tache.echeance());
     }
+
     @ParameterizedTest
-@CsvSource({
-    "2026-12-18, true",
-    "2026-12-19, false",
-    "2026-12-20, false"
-})
-@DisplayName("Vérifier les tâches en retard selon leur échéance")
-void verifierSiTacheEstEnRetard(String dateEcheance, boolean resultatAttendu)
-        throws SaisieInvalideException {
+    @CsvSource({
+            "2026-12-18, true",
+            "2026-12-19, false",
+            "2026-12-20, false"
+    })
+    @DisplayName("Vérifier les tâches en retard selon leur échéance")
+    void verifierSiTacheEstEnRetard(
+            String dateEcheance,
+            boolean resultatAttendu
+    ) throws SaisieInvalideException {
 
-    Tache tache = new Tache(
-            1,
-            "Préparer une facture",
-            Priorite.NORMALE,
-            LocalDate.parse(dateEcheance),
-            Statut.A_FAIRE
-    );
+        // Arrange
+        Tache tache = new Tache(
+                1,
+                "Préparer une facture",
+                Priorite.NORMALE,
+                LocalDate.parse(dateEcheance),
+                Statut.A_FAIRE
+        );
 
-    boolean resultat = tache.estEnRetard(LocalDate.of(2026, 12, 19));
+        // Act
+        boolean resultat = tache.estEnRetard(
+                LocalDate.of(2026, 12, 19)
+        );
 
-    assertEquals(resultatAttendu, resultat);
-}
-@Test
-@DisplayName("Une tâche sans échéance n'est pas en retard")
-void tacheSansEcheanceNestPasEnRetard()
-        throws SaisieInvalideException {
+        // Assert
+        assertEquals(resultatAttendu, resultat);
+    }
 
-    Tache tache = new Tache(
-            1,
-            "Préparer une facture",
-            Priorite.NORMALE,
-            null,
-            Statut.A_FAIRE
-    );
+    @Test
+    @DisplayName("Une tâche sans échéance n'est pas en retard")
+    void tacheSansEcheanceNestPasEnRetard()
+            throws SaisieInvalideException {
 
-    assertFalse(tache.estEnRetard(LocalDate.of(2026, 12, 19)));
-}
-@Test
-@DisplayName("Une tâche terminée n'est pas en retard")
-void tacheTermineeNestPasEnRetard()
-        throws SaisieInvalideException {
+        // Arrange
+        Tache tache = new Tache(
+                1,
+                "Préparer une facture",
+                Priorite.NORMALE,
+                null,
+                Statut.A_FAIRE
+        );
 
-    Tache tache = new Tache(
-            1,
-            "Préparer une facture",
-            Priorite.NORMALE,
-            LocalDate.of(2026, 12, 18),
-            Statut.TERMINEE
-    );
+        // Act
+        boolean resultat = tache.estEnRetard(
+                LocalDate.of(2026, 12, 19)
+        );
 
-    assertFalse(tache.estEnRetard(LocalDate.of(2026, 12, 19)));
-}
+        // Assert
+        assertFalse(resultat);
+    }
+
+    @Test
+    @DisplayName("Une tâche terminée n'est pas en retard")
+    void tacheTermineeNestPasEnRetard()
+            throws SaisieInvalideException {
+
+        // Arrange
+        Tache tache = new Tache(
+                1,
+                "Préparer une facture",
+                Priorite.NORMALE,
+                LocalDate.of(2026, 12, 18),
+                Statut.TERMINEE
+        );
+
+        // Act
+        boolean resultat = tache.estEnRetard(
+                LocalDate.of(2026, 12, 19)
+        );
+
+        // Assert
+        assertFalse(resultat);
+    }
+
+    @ParameterizedTest
+    @CsvSource({
+            "0, false",
+            "1, true",
+            "2, true"
+    })
+    @DisplayName("Accepter un identifiant seulement à partir de 1")
+    void validerIdentifiantAutourDeLaLimite(
+            int identifiant,
+            boolean accepte
+    ) {
+
+        // Arrange
+        // Act
+        if (accepte) {
+            // Assert
+            assertDoesNotThrow(() -> new Tache(
+                    identifiant,
+                    "Tester",
+                    Priorite.NORMALE,
+                    null,
+                    Statut.A_FAIRE
+            ));
+        } else {
+            // Assert
+            assertThrows(
+                    SaisieInvalideException.class,
+                    () -> new Tache(
+                            identifiant,
+                            "Tester",
+                            Priorite.NORMALE,
+                            null,
+                            Statut.A_FAIRE
+                    )
+            );
+        }
+    }
 }
