@@ -450,3 +450,7 @@ Le code est dans `src/main/java/taskflow`, réparti en quatre paquets :
 - Un export remplace sans avertissement un fichier du même nom dans `export/`.
 - Au chargement, les lignes mal formées sont ignorées et le démarrage continue ; la sauvegarde suivante réécrit le fichier sans elles.
 - Si la lecture échoue pour une autre raison, par exemple un fichier qui n'est pas en UTF-8, un message s'affiche, mais le programme démarre avec une liste vide ; une sauvegarde remplace alors le fichier.
+
+## Documentation
+
+[Documentation générale de TaskFlow 1.2.0](docs/Documentation_TaskFlow.docx)
