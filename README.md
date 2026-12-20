@@ -399,6 +399,23 @@ L'entrée 7 « Exporter en .xlsx » écrit toutes les tâches en mémoire dans u
 - Si l'export réussit, le programme affiche « Tâches exportées dans » suivi du chemin du fichier.
 - Si l'écriture échoue (dossier inaccessible, fichier ouvert dans Excel…), le programme affiche « Erreur : impossible d'exporter les tâches dans le dossier export. Vérifiez que ce dossier est accessible et que le fichier n'est pas ouvert dans Excel. », jamais un message de réussite. L'échec est journalisé (ERROR) et le menu continue.
 
+## Résumé des tâches
+
+L'entrée 8 « Produire et envoyer le résumé des tâches » permet d'afficher un résumé de l'ensemble des tâches et de simuler son envoi au service de rapports.
+
+Le résumé présente notamment :
+
+- le nombre total de tâches ;
+- le nombre de tâches à faire ;
+- le nombre de tâches terminées ;
+- le nombre de tâches en retard.
+
+La clé de configuration utilisée pour le service de rapports est masquée à l'affichage : seuls ses quatre premiers caractères sont visibles, suivis de `****`.
+
+L'envoi du résumé est simulé : aucune transmission réelle à un service externe n'est effectuée.
+
+Si la production ou l'envoi simulé du résumé échoue, TaskFlow affiche un message d'erreur explicite et journalise l'échec. Le programme ne présente pas l'opération comme réussie.
+
 ## Journal
 
 TaskFlow tient un journal pour comprendre un problème après coup :
